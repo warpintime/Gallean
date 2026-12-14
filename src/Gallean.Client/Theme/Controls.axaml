@@ -694,6 +694,19 @@
     <Setter Property="Opacity" Value="0.9" />
   </Style>
 
+  <Style Selector="Button.leader-name">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter Background="Transparent" Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}" />
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.leader-name:pointerover local|OutlinedTextBlock">
+    <Setter Property="Foreground" Value="{StaticResource AccentLightBrush}" />
+  </Style>
+
   <Style Selector="local|PlateChrome.icon-button">
     <Setter Property="Shape" Value="Octagon" />
     <Setter Property="Fill" Value="{StaticResource PlateFaceGradientBrush}" />
@@ -905,6 +918,27 @@
     <Setter Property="FontFamily" Value="{StaticResource FontFamilySans}" />
     <Setter Property="FontSize" Value="{StaticResource FontSizeSm}" />
     <Setter Property="TextAlignment" Value="Center" />
+  </Style>
+  <Style Selector="local|HotkeyHint">
+    <Setter Property="ClipToBounds" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <local:HotkeyHintPanel>
+          <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+          <Panel x:Name="PART_Hint" IsVisible="False">
+            <Border Classes="keycap">
+              <TextBlock Text="{TemplateBinding Text}" />
+            </Border>
+          </Panel>
+        </local:HotkeyHintPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="local|HotkeyHint /template/ Panel#PART_Hint">
+    <Setter Property="Margin" Value="0,0,0,-10" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="IsHitTestVisible" Value="False" />
   </Style>
   <Style Selector="Button.pill local|IconVisual">
     <Setter Property="Width" Value="18" />
@@ -1606,9 +1640,9 @@
       </Animation>
     </Style.Animations>
   </Style>
-  <Style Selector="local|BarVisual.experience.maximum">
-    <Setter Property="Fill" Value="{StaticResource BarMaximumExperienceFillBrush}" />
-    <Setter Property="Track" Value="{StaticResource BarMaximumExperienceTrackBrush}" />
+  <Style Selector="local|BarVisual.experience.max">
+    <Setter Property="Fill" Value="{StaticResource BarMaxExperienceFillBrush}" />
+    <Setter Property="Track" Value="{StaticResource BarMaxExperienceTrackBrush}" />
   </Style>
   <Style Selector="local|BarVisual.experience.pending">
     <Setter Property="Fill" Value="{StaticResource BarPendingExperienceFillBrush}" />

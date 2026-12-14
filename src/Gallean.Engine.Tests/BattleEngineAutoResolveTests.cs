@@ -209,7 +209,7 @@ public sealed class BattleEngineAutoResolveTests
 
         Assert.That(engine.State, Is.EqualTo(new BattleState(
             AttackerGrid: new UnitGrid<BattleUnit>.Builder()
-                .Place(attacker with { StatusEffects = [new BattleRetreatedStatusEffect()] }, new GridPosition(0, 0), false)
+                .Place(attacker with { ExperienceGained = 1, StatusEffects = [new BattleRetreatedStatusEffect()] }, new GridPosition(0, 0), false)
                 .Build(),
             DefenderGrid: new UnitGrid<BattleUnit>.Builder()
                 .Place(defender with { ExperienceGained = 1 }, new GridPosition(0, 0), false)
@@ -258,8 +258,8 @@ public sealed class BattleEngineAutoResolveTests
 
         Assert.That(engine.State, Is.EqualTo(new BattleState(
             AttackerGrid: new UnitGrid<BattleUnit>.Builder()
-                .Place(attackerDealer with { Hitpoints = 17, StatusEffects = [new BattleRetreatedStatusEffect()] }, new GridPosition(0, 0), false)
-                .Place(attackerHealer with { Hitpoints = 17, StatusEffects = [new BattleRetreatedStatusEffect()] }, new GridPosition(1, 0), false)
+                .Place(attackerDealer with { ExperienceGained = 1, StatusEffects = [new BattleRetreatedStatusEffect()] }, new GridPosition(0, 0), false)
+                .Place(attackerHealer with { Hitpoints = 14, ExperienceGained = 1, StatusEffects = [new BattleRetreatedStatusEffect()] }, new GridPosition(1, 0), false)
                 .Build(),
             DefenderGrid: new UnitGrid<BattleUnit>.Builder()
                 .Place(defenderDealer with { ExperienceGained = 1 }, new GridPosition(0, 0), false)
@@ -355,7 +355,7 @@ public sealed class BattleEngineAutoResolveTests
 
         Assert.That(engine.State, Is.EqualTo(new BattleState(
             AttackerGrid: new UnitGrid<BattleUnit>.Builder()
-                .Place(attacker with { StatusEffects = [new BattleRetreatedStatusEffect()] }, new GridPosition(0, 0), false)
+                .Place(attacker with { ExperienceGained = 1, StatusEffects = [new BattleRetreatedStatusEffect()] }, new GridPosition(0, 0), false)
                 .Build(),
             DefenderGrid: new UnitGrid<BattleUnit>.Builder()
                 .Place(defender with { ExperienceGained = 1 }, new GridPosition(0, 0), false)
@@ -456,8 +456,8 @@ public sealed class BattleEngineAutoResolveTests
 
         Assert.That(engine.State, Is.EqualTo(new BattleState(
             AttackerGrid: new UnitGrid<BattleUnit>.Builder()
-                .Place(warrior with { Hitpoints = 10, ExperienceGained = 1 }, new GridPosition(0, 0), false)
-                .Place(healer with { ExperienceGained = 1 }, new GridPosition(1, 0), false)
+                .Place(warrior with { ExperienceGained = 1 }, new GridPosition(0, 0), false)
+                .Place(healer with { Hitpoints = 13, ExperienceGained = 1 }, new GridPosition(1, 0), false)
                 .Build(),
             DefenderGrid: new UnitGrid<BattleUnit>.Builder()
                 .Place(enemy with { Hitpoints = 0 }, new GridPosition(0, 0), false)
@@ -506,7 +506,7 @@ public sealed class BattleEngineAutoResolveTests
 
         Assert.That(engine.State, Is.EqualTo(new BattleState(
             AttackerGrid: new UnitGrid<BattleUnit>.Builder()
-                .Place(attacker with { StatusEffects = [new BattleRetreatedStatusEffect()] }, GridPosition.FrontBottom, false)
+                .Place(attacker with { ExperienceGained = 1, StatusEffects = [new BattleRetreatedStatusEffect()] }, GridPosition.FrontBottom, false)
                 .Build(),
             DefenderGrid: new UnitGrid<BattleUnit>.Builder()
                 .Place(defender with { ExperienceGained = 1 }, GridPosition.FrontBottom, false)
@@ -551,7 +551,7 @@ public sealed class BattleEngineAutoResolveTests
 
         Assert.That(engine.State, Is.EqualTo(new BattleState(
             AttackerGrid: new UnitGrid<BattleUnit>.Builder()
-                .Place(attacker with { StatusEffects = [new BattleRetreatedStatusEffect()] }, new GridPosition(0, 0), false)
+                .Place(attacker with { ExperienceGained = 1, StatusEffects = [new BattleRetreatedStatusEffect()] }, new GridPosition(0, 0), false)
                 .Build(),
             DefenderGrid: new UnitGrid<BattleUnit>.Builder()
                 .Place(defender with { ExperienceGained = 1 }, new GridPosition(0, 0), false)

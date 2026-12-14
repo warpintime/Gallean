@@ -26,9 +26,9 @@ public sealed class WorldObjectRenderTests
                 AssetSpriteKey.Ground => groundSprite,
                 AssetSpriteKey.StackBanner => bannerSprite,
                 _ => objectSprite
-            })
-            .ResolveAnimation(_ => animation)
-            .ResolveSound(_ => null)
+            }, long.MaxValue)
+            .ResolveAnimation(_ => animation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
     }
 
@@ -70,7 +70,7 @@ public sealed class WorldObjectRenderTests
     {
         Bag bag = new(new WorldPosition(0, 0), bagDepth, new AssetSpriteKey.Bag(IsWater: false, 0));
 
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [bag], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: stackMove, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [bag], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: stackMove, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
         WorldRenderer renderer = new();
         WorldRenderContent content = provider.Get(state, assets);
@@ -91,7 +91,7 @@ public sealed class WorldObjectRenderTests
     {
         Bag bag = new(new WorldPosition(0, 0), bagDepth, new AssetSpriteKey.Bag(IsWater: false, 0));
 
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [bag], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: animation, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [bag], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: animation, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
         WorldRenderer renderer = new();
         WorldRenderContent content = provider.Get(state, assets);
@@ -113,7 +113,7 @@ public sealed class WorldObjectRenderTests
         Bag bag = new(new WorldPosition(0, 0), bagDepth, new AssetSpriteKey.Bag(IsWater: false, 0));
         Stack stack = new(new WorldPosition(0, 0), stackDepth, new AssetAnimationKey.StackBoat(WorldRace.Human, AssetAnimationKey.StackUnitPose.Stop, 0), ShadowKey: null, AuraKey: null, new AssetSpriteKey.StackBanner(4), Opacity: 1.0);
 
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [bag], Stacks: [stack], Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [bag], Stacks: [stack], Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
         WorldRenderer renderer = new();
         WorldRenderContent content = provider.Get(state, assets);
@@ -132,7 +132,7 @@ public sealed class WorldObjectRenderTests
 
     private static SKColor RenderObjectsOverTile(TestAssetProvider assets, MapTerrain terrain, IReadOnlyList<MapObject> objects)
     {
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: objects, Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: objects, Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
         WorldRenderer renderer = new();
         WorldRenderContent content = provider.Get(state, assets);
@@ -151,7 +151,7 @@ public sealed class WorldObjectRenderTests
 
     private static SKColor RenderSpellOverBag(TestAssetProvider assets, MapTerrain terrain, Bag bag, SpellCast spellCast)
     {
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [bag], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: spellCast, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [bag], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: spellCast, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
         WorldRenderer renderer = new();
         WorldRenderContent content = provider.Get(state, assets);
@@ -210,7 +210,7 @@ public sealed class WorldObjectRenderTests
                     new MapTileSurface.Ground(WorldMapTerrain.Human),
                     RoadKey: null)
             ], [WorldMapTerrain.Human], []);
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: objects, Stacks: stacks, Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: objects, Stacks: stacks, Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
         WorldRenderer renderer = new();
         WorldRenderContent content = provider.Get(state, assets);
@@ -248,9 +248,9 @@ public sealed class WorldObjectRenderTests
             ]);
 
         using TestAssetProvider assets = builder
-            .ResolveSprite(_ => groundSprite)
-            .ResolveAnimation(_ => landmarkAnimation)
-            .ResolveSound(_ => null)
+            .ResolveSprite(_ => groundSprite, long.MaxValue)
+            .ResolveAnimation(_ => landmarkAnimation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldMap map = new(
@@ -275,7 +275,7 @@ public sealed class WorldObjectRenderTests
             new WorldFootprint(position, 1, 1),
             new AssetAnimationKey.Landmark(new WorldLandmarkDefinitionId("lmark1")));
 
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [landmark], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [landmark], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
         WorldRenderer renderer = new();
         WorldRenderContent content = provider.Get(state, assets);
@@ -311,9 +311,9 @@ public sealed class WorldObjectRenderTests
             ]);
 
         using TestAssetProvider assets = builder
-            .ResolveSprite(_ => groundSprite)
-            .ResolveAnimation(_ => landmarkAnimation)
-            .ResolveSound(_ => null)
+            .ResolveSprite(_ => groundSprite, long.MaxValue)
+            .ResolveAnimation(_ => landmarkAnimation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldMap map = new(
@@ -338,7 +338,7 @@ public sealed class WorldObjectRenderTests
             new WorldFootprint(position, 1, 1),
             new AssetAnimationKey.Landmark(new WorldLandmarkDefinitionId("lmark1")));
 
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [landmark], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [landmark], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
         WorldRenderer renderer = new();
         WorldRenderContent content = provider.Get(state, assets);
@@ -374,9 +374,9 @@ public sealed class WorldObjectRenderTests
             [builder.CreateSprite(SKColors.Blue, 4, 6, offsetX: -3, offsetY: -5)]);
 
         using TestAssetProvider assets = builder
-            .ResolveSprite(key => key is AssetSpriteKey.Ground ? groundSprite : bannerSprite)
-            .ResolveAnimation(_ => body)
-            .ResolveSound(_ => null)
+            .ResolveSprite(key => key is AssetSpriteKey.Ground ? groundSprite : bannerSprite, long.MaxValue)
+            .ResolveAnimation(_ => body, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldMap map = new(
@@ -405,7 +405,7 @@ public sealed class WorldObjectRenderTests
             new AssetSpriteKey.StackBanner(4),
             Opacity: 1.0);
 
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [stack], Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [stack], Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
 
         WorldRenderContent content = provider.Get(state, assets);
@@ -436,9 +436,9 @@ public sealed class WorldObjectRenderTests
             [builder.CreateSprite(SKColors.Lime, 10, 10, offsetX: -6, offsetY: -8)]);
 
         using TestAssetProvider assets = builder
-            .ResolveSprite(key => key is AssetSpriteKey.Ground ? groundSprite : bannerSprite)
-            .ResolveAnimation(key => key is AssetAnimationKey.StackUnitAura ? aura : body)
-            .ResolveSound(_ => null)
+            .ResolveSprite(key => key is AssetSpriteKey.Ground ? groundSprite : bannerSprite, long.MaxValue)
+            .ResolveAnimation(key => key is AssetAnimationKey.StackUnitAura ? aura : body, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldMap map = new(
@@ -469,7 +469,7 @@ public sealed class WorldObjectRenderTests
             new AssetSpriteKey.StackBanner(4),
             Opacity: 1.0);
 
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [stack], Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [stack], Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
 
         WorldRenderContent content = provider.Get(state, assets);
@@ -517,7 +517,7 @@ public sealed class WorldObjectRenderTests
             IsObjective: false,
             Highlight: null);
 
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: stackMove, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: stackMove, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
         WorldRenderer renderer = new();
         WorldRenderContent content = provider.Get(state, assets);
@@ -556,9 +556,9 @@ public sealed class WorldObjectRenderTests
             [builder.CreateSprite(SKColors.Blue, 4, 4), builder.CreateSprite(SKColors.Lime, 4, 4)]);
 
         using TestAssetProvider assets = builder
-            .ResolveSprite(key => key is AssetSpriteKey.StackBanner ? bannerSprite : groundSprite)
-            .ResolveAnimation(_ => body)
-            .ResolveSound(_ => null)
+            .ResolveSprite(key => key is AssetSpriteKey.StackBanner ? bannerSprite : groundSprite, long.MaxValue)
+            .ResolveAnimation(_ => body, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldMap map = new(
@@ -595,7 +595,7 @@ public sealed class WorldObjectRenderTests
             IsObjective: false,
             Highlight: null);
 
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: stackMove, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: stackMove, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
         WorldRenderer renderer = new();
         WorldRenderContent content = provider.Get(state, assets);
@@ -640,9 +640,9 @@ public sealed class WorldObjectRenderTests
                 AssetSpriteKey.Ground => groundSprite,
                 AssetSpriteKey.StackBanner => bannerSprite,
                 _ => bagSprite
-            })
-            .ResolveAnimation(_ => body)
-            .ResolveSound(_ => null)
+            }, long.MaxValue)
+            .ResolveAnimation(_ => body, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldMap map = new(
@@ -701,9 +701,9 @@ public sealed class WorldObjectRenderTests
                 AssetSpriteKey.Ground => groundSprite,
                 AssetSpriteKey.StackBanner => bannerSprite,
                 _ => bagSprite
-            })
-            .ResolveAnimation(_ => body)
-            .ResolveSound(_ => null)
+            }, long.MaxValue)
+            .ResolveAnimation(_ => body, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldMap map = new(
@@ -740,9 +740,9 @@ public sealed class WorldObjectRenderTests
             [builder.CreateSprite(shadowColor, 40, 16, offsetX: -18, offsetY: 6)]);
 
         using TestAssetProvider assets = builder
-            .ResolveSprite(_ => groundSprite)
-            .ResolveAnimation(key => key is AssetAnimationKey.StackBoatShadow ? shadow : body)
-            .ResolveSound(_ => null)
+            .ResolveSprite(_ => groundSprite, long.MaxValue)
+            .ResolveAnimation(key => key is AssetAnimationKey.StackBoatShadow ? shadow : body, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldMap map = new(
@@ -779,7 +779,7 @@ public sealed class WorldObjectRenderTests
             IsObjective: false,
             Highlight: null);
 
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: stackMove, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: stackMove, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
         WorldRenderer renderer = new();
         WorldRenderContent content = provider.Get(state, assets);
@@ -847,6 +847,7 @@ public sealed class WorldObjectRenderTests
             Stacks: [],
             Minimap: new MinimapState(1, 1, [], []),
             Cursors: [],
+            MapGrid: null,
             Reach: null,
             Highlights: new HighlightOverlay([]),
             SelectedPath: null,
@@ -881,9 +882,9 @@ public sealed class WorldObjectRenderTests
             [builder.CreateSprite(SKColors.Blue, 4, 4), builder.CreateSprite(SKColors.Lime, 4, 4)]);
 
         using TestAssetProvider assets = builder
-            .ResolveSprite(key => key is AssetSpriteKey.Ground ? groundSprite : tallSprite)
-            .ResolveAnimation(_ => animation)
-            .ResolveSound(_ => null)
+            .ResolveSprite(key => key is AssetSpriteKey.Ground ? groundSprite : tallSprite, long.MaxValue)
+            .ResolveAnimation(_ => animation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldMap map = new(
@@ -912,6 +913,7 @@ public sealed class WorldObjectRenderTests
             Stacks: [],
             Minimap: new MinimapState(1, 1, [], []),
             Cursors: [],
+            MapGrid: null,
             Reach: null,
             Highlights: new HighlightOverlay([]),
             SelectedPath: null,
@@ -927,6 +929,7 @@ public sealed class WorldObjectRenderTests
             Stacks: [],
             Minimap: new MinimapState(1, 1, [], []),
             Cursors: [],
+            MapGrid: null,
             Reach: null,
             Highlights: new HighlightOverlay([]),
             SelectedPath: null,
@@ -963,9 +966,9 @@ public sealed class WorldObjectRenderTests
             [builder.CreateSprite(SKColors.Blue, 4, 4), builder.CreateSprite(SKColors.Lime, 4, 4)]);
 
         using TestAssetProvider assets = builder
-            .ResolveSprite(key => key is AssetSpriteKey.Ground ? groundSprite : tallSprite)
-            .ResolveAnimation(_ => animation)
-            .ResolveSound(_ => null)
+            .ResolveSprite(key => key is AssetSpriteKey.Ground ? groundSprite : tallSprite, long.MaxValue)
+            .ResolveAnimation(_ => animation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldMap map = new(
@@ -1002,6 +1005,7 @@ public sealed class WorldObjectRenderTests
             Stacks: [],
             Minimap: new MinimapState(1, 1, [], []),
             Cursors: [],
+            MapGrid: null,
             Reach: null,
             Highlights: new HighlightOverlay([]),
             SelectedPath: null,
@@ -1032,9 +1036,9 @@ public sealed class WorldObjectRenderTests
             [builder.CreateSprite(SKColors.Blue, 4, 4), builder.CreateSprite(SKColors.Lime, 4, 4)]);
 
         using TestAssetProvider assets = builder
-            .ResolveSprite(key => key is AssetSpriteKey.Ground ? groundSprite : tallSprite)
-            .ResolveAnimation(_ => animation)
-            .ResolveSound(_ => null)
+            .ResolveSprite(key => key is AssetSpriteKey.Ground ? groundSprite : tallSprite, long.MaxValue)
+            .ResolveAnimation(_ => animation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldMap map = new(
@@ -1076,6 +1080,7 @@ public sealed class WorldObjectRenderTests
             Stacks: [],
             Minimap: new MinimapState(1, 1, [], []),
             Cursors: [],
+            MapGrid: null,
             Reach: null,
             Highlights: new HighlightOverlay([]),
             SelectedPath: null,
@@ -1108,9 +1113,9 @@ public sealed class WorldObjectRenderTests
             ]);
 
         using TestAssetProvider assets = builder
-            .ResolveSprite(_ => groundSprite)
-            .ResolveAnimation(_ => landmarkAnimation)
-            .ResolveSound(_ => null)
+            .ResolveSprite(_ => groundSprite, long.MaxValue)
+            .ResolveAnimation(_ => landmarkAnimation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldMap map = new(
@@ -1135,7 +1140,7 @@ public sealed class WorldObjectRenderTests
             new WorldFootprint(position, 1, 1),
             new AssetAnimationKey.Landmark(new WorldLandmarkDefinitionId("lmark1")));
 
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [landmark], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [landmark], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
         WorldRenderer renderer = new();
         WorldRenderContent content = provider.Get(state, assets);
@@ -1180,9 +1185,9 @@ public sealed class WorldObjectRenderTests
             ]);
 
         using TestAssetProvider assets = builder
-            .ResolveSprite(key => key is AssetSpriteKey.Ground ? groundSprite : treeSprite)
-            .ResolveAnimation(_ => landmarkAnimation)
-            .ResolveSound(_ => null)
+            .ResolveSprite(key => key is AssetSpriteKey.Ground ? groundSprite : treeSprite, long.MaxValue)
+            .ResolveAnimation(_ => landmarkAnimation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldMap map = new(
@@ -1227,9 +1232,9 @@ public sealed class WorldObjectRenderTests
             ]);
 
         using TestAssetProvider assets = builder
-            .ResolveSprite(_ => groundSprite)
-            .ResolveAnimation(_ => deathAnimation)
-            .ResolveSound(_ => null)
+            .ResolveSprite(_ => groundSprite, long.MaxValue)
+            .ResolveAnimation(_ => deathAnimation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldPosition position = new(0, 0);
@@ -1255,7 +1260,7 @@ public sealed class WorldObjectRenderTests
             new AssetAnimationKey.StackDestroyEffect(),
             FrameCount: 3);
 
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: stackDestroy, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: stackDestroy, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
         WorldRenderer renderer = new();
         WorldRenderContent content = provider.Get(state, assets);
@@ -1294,9 +1299,9 @@ public sealed class WorldObjectRenderTests
             ]);
 
         using TestAssetProvider assets = builder
-            .ResolveSprite(_ => groundSprite)
-            .ResolveAnimation(_ => createAnimation)
-            .ResolveSound(_ => null)
+            .ResolveSprite(_ => groundSprite, long.MaxValue)
+            .ResolveAnimation(_ => createAnimation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldPosition position = new(0, 0);
@@ -1322,7 +1327,7 @@ public sealed class WorldObjectRenderTests
             new AssetAnimationKey.StackCreateEffect(),
             FrameCount: 3);
 
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: stackCreate, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: stackCreate, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
         WorldRenderer renderer = new();
         WorldRenderContent content = provider.Get(state, assets);
@@ -1369,9 +1374,9 @@ public sealed class WorldObjectRenderTests
             [builder.CreateSprite(SKColors.Red, 8, 8, offsetX: 12, offsetY: -8)]);
 
         using TestAssetProvider assets = builder
-            .ResolveSprite(_ => groundSprite)
-            .ResolveAnimation(key => key.Equals(summonKey) ? summonAnimation : effectAnimation)
-            .ResolveSound(_ => null)
+            .ResolveSprite(_ => groundSprite, long.MaxValue)
+            .ResolveAnimation(key => key.Equals(summonKey) ? summonAnimation : effectAnimation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldPosition position = new(0, 0);
@@ -1400,7 +1405,7 @@ public sealed class WorldObjectRenderTests
             new WorldStackId("summoned"),
             FrameCount: 4);
 
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: spellCast, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: spellCast, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
         WorldRenderer renderer = new();
         WorldRenderContent content = provider.Get(state, assets);
@@ -1450,9 +1455,9 @@ public sealed class WorldObjectRenderTests
             {
                 AssetSpriteKey.Bag => bagSprite,
                 _ => groundSprite
-            })
-            .ResolveAnimation(key => key.Equals(underKey) ? underAnimation : overAnimation)
-            .ResolveSound(_ => null)
+            }, long.MaxValue)
+            .ResolveAnimation(key => key.Equals(underKey) ? underAnimation : overAnimation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldPosition position = new(0, 0);
@@ -1504,9 +1509,9 @@ public sealed class WorldObjectRenderTests
             {
                 AssetSpriteKey.Bag => bagSprite,
                 _ => groundSprite
-            })
-            .ResolveAnimation(_ => effectAnimation)
-            .ResolveSound(_ => null)
+            }, long.MaxValue)
+            .ResolveAnimation(_ => effectAnimation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldPosition position = new(0, 0);
@@ -1570,9 +1575,9 @@ public sealed class WorldObjectRenderTests
             {
                 AssetSpriteKey.Bag => bagSprite,
                 _ => groundSprite
-            })
-            .ResolveAnimation(key => key.Equals(frontKey) ? frontAnimation : topAnimation)
-            .ResolveSound(_ => null)
+            }, long.MaxValue)
+            .ResolveAnimation(key => key.Equals(frontKey) ? frontAnimation : topAnimation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldPosition position = new(0, 0);
@@ -1621,9 +1626,9 @@ public sealed class WorldObjectRenderTests
             ]);
 
         using TestAssetProvider assets = builder
-            .ResolveSprite(_ => groundSprite)
-            .ResolveAnimation(_ => dustAnimation)
-            .ResolveSound(_ => null)
+            .ResolveSprite(_ => groundSprite, long.MaxValue)
+            .ResolveAnimation(_ => dustAnimation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldPosition position = new(0, 0);
@@ -1649,7 +1654,7 @@ public sealed class WorldObjectRenderTests
             new AssetAnimationKey.MountainRemoveEffect(5),
             FrameCount: 3);
 
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: mountainRemove, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: mountainRemove, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
         WorldRenderer renderer = new();
         WorldRenderContent content = provider.Get(state, assets);
@@ -1691,9 +1696,9 @@ public sealed class WorldObjectRenderTests
                 AssetSpriteKey.Ground => groundSprite,
                 AssetSpriteKey.StackBanner => bannerSprite,
                 _ => bagSprite
-            })
-            .ResolveAnimation(_ => body)
-            .ResolveSound(_ => null)
+            }, long.MaxValue)
+            .ResolveAnimation(_ => body, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldMap map = new(
@@ -1721,7 +1726,7 @@ public sealed class WorldObjectRenderTests
             new AssetSpriteKey.StackBanner(4),
             Opacity: 0.5);
 
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [bag], Stacks: [stack], Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [bag], Stacks: [stack], Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
         WorldRenderer renderer = new();
         WorldRenderContent content = provider.Get(state, assets);
@@ -1753,9 +1758,9 @@ public sealed class WorldObjectRenderTests
                 AssetSpriteKey.Ground => groundSprite,
                 AssetSpriteKey.StackBanner => bannerSprite,
                 _ => bagSprite
-            })
-            .ResolveAnimation(_ => body)
-            .ResolveSound(_ => null)
+            }, long.MaxValue)
+            .ResolveAnimation(_ => body, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldMap map = new(
@@ -1818,9 +1823,9 @@ public sealed class WorldObjectRenderTests
             [builder.CreateSprite(SKColors.Red, 128, 128, offsetX: -64, offsetY: -64)]);
 
         using TestAssetProvider assets = builder
-            .ResolveSprite(_ => groundSprite)
-            .ResolveAnimation(_ => landmarkAnimation)
-            .ResolveSound(_ => null)
+            .ResolveSprite(_ => groundSprite, long.MaxValue)
+            .ResolveAnimation(_ => landmarkAnimation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldMap map = new(
@@ -1847,7 +1852,7 @@ public sealed class WorldObjectRenderTests
 
         Cursor cursor = new(position, Depth: 0, Theme.World.HoverCursorInnerColor, Theme.World.HoverCursorOuterColor, Scale: 1.0);
 
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [landmark], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [cursor], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [landmark], Stacks: [], Minimap: new MinimapState(1, 1, [], []), Cursors: [cursor], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
         WorldRenderer renderer = new();
         WorldRenderContent content = provider.Get(state, assets);
@@ -1876,13 +1881,13 @@ public sealed class WorldObjectRenderTests
             {
                 AssetSpriteKey.StackBanner => bannerSprite,
                 _ => groundSprite
-            })
+            }, long.MaxValue)
             .ResolveAnimation(key => key switch
             {
                 AssetAnimationKey.StackBoat { Race: WorldRace.Elf } => rearBody,
                 _ => frontBody
-            })
-            .ResolveSound(_ => null)
+            }, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         WorldMap map = new(
@@ -1902,7 +1907,7 @@ public sealed class WorldObjectRenderTests
         Stack rear = new(new WorldPosition(0, 0), 3, new AssetAnimationKey.StackBoat(WorldRace.Elf, AssetAnimationKey.StackUnitPose.Stop, 0), ShadowKey: null, AuraKey: null, new AssetSpriteKey.StackBanner(4), Opacity: 1.0);
         Stack front = new(new WorldPosition(0, 0), 5, new AssetAnimationKey.StackBoat(WorldRace.Human, AssetAnimationKey.StackUnitPose.Stop, 0), ShadowKey: null, AuraKey: null, new AssetSpriteKey.StackBanner(4), Opacity: 1.0);
 
-        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [rear, front], Minimap: new MinimapState(1, 1, [], []), Cursors: [], Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
+        WorldRenderState state = new(Terrain: terrain, FogTiles: [], ObjectiveMarkers: [], AmbientSounds: [], MapObjects: [], Stacks: [rear, front], Minimap: new MinimapState(1, 1, [], []), Cursors: [], MapGrid: null, Reach: null, Highlights: new HighlightOverlay([]), SelectedPath: null, Animation: null, TerrainExpansion: null, Clouds: []);
         WorldRenderContentProvider provider = new();
         WorldRenderer renderer = new();
         WorldRenderContent content = provider.Get(state, assets);

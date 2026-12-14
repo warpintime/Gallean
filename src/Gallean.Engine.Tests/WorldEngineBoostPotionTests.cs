@@ -111,9 +111,11 @@ public sealed class WorldEngineBoostPotionTests
             Accuracy: 100,
             AccuracyReductionPerTarget: 0,
             Damage: 13,
+            MaxDamage: 300,
             Heal: 0,
             DrainPercent: 0,
-            IncreaseDamagePercent: 0)));
+            IncreaseDamagePercent: 0,
+            CriticalHitDamagePercent: 0)));
     }
 
     [Test]
@@ -219,9 +221,9 @@ public sealed class WorldEngineBoostPotionTests
             new WorldRoundEndedEvent(),
             new WorldRoundStartedEvent(),
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldUnitModifierExpiredEvent(new WorldUnitGroup.Stack(stack.Id), new WorldUnitId("soldier"), boost.Id),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 25, 0, 0, 0, 0))
         ]);
 
@@ -256,9 +258,11 @@ public sealed class WorldEngineBoostPotionTests
             Accuracy: 100,
             AccuracyReductionPerTarget: 0,
             Damage: 11,
+            MaxDamage: 300,
             Heal: 0,
             DrainPercent: 0,
-            IncreaseDamagePercent: 0)));
+            IncreaseDamagePercent: 0,
+            CriticalHitDamagePercent: 0)));
     }
 
     [Test]

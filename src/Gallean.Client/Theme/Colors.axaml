@@ -214,6 +214,7 @@
   </LinearGradientBrush>
   <SolidColorBrush x:Key="UnitDetailsPrimaryStatBrush" Color="{DynamicResource AccentColor}" />
   <SolidColorBrush x:Key="UnitDetailsWarningBrush" Color="{x:Static local:Theme+OfferStatus.ReasonColor}" />
+  <SolidColorBrush x:Key="UnitDetailsMaxDamageBrush" Color="{x:Static local:Theme+UnitDetails.MaxDamageColor}" />
 
   <SolidColorBrush x:Key="MainMenuBackdropBrush" Color="{x:Static local:Theme+MainMenu.BackdropColor}" />
   <SolidColorBrush x:Key="MainMenuDividerBrush" Color="{DynamicResource AccentColor}" Opacity="0.37" />
@@ -281,6 +282,8 @@
     <GradientStop Offset="0" Color="{x:Static local:Theme+Briefing.BackdropColor}" />
     <GradientStop Offset="1" Color="{x:Static local:Theme+Briefing.BackdropFadeColor}" />
   </RadialGradientBrush>
+
+  <SolidColorBrush x:Key="VictoryVideoBackdropBrush" Color="{x:Static local:Theme+VictoryVideo.BackdropColor}" />
 
   <SolidColorBrush x:Key="TabBarBackgroundBrush" Color="{x:Static local:Theme+TabBar.BackgroundColor}" />
   <SolidColorBrush x:Key="TabBarBackgroundDarkBrush" Color="{x:Static local:Theme+TabBar.BackgroundDarkColor}" />
@@ -370,7 +373,14 @@
   <SolidColorBrush x:Key="DropZoneBackgroundBrush" Color="{x:Static local:Theme+DropZone.BackgroundColor}" />
   <SolidColorBrush x:Key="DropZoneHoverBackgroundBrush" Color="{x:Static local:Theme+DropZone.HoverBackgroundColor}" />
   <SolidColorBrush x:Key="DropZoneBackdropBrush" Color="{x:Static local:Theme+DropZone.BackdropColor}" />
+  <SolidColorBrush x:Key="DropZoneBackdropFadeBrush" Color="{x:Static local:Theme+DropZone.BackdropFadeColor}" />
+  <SolidColorBrush x:Key="DropZoneBackdropDenseBrush" Color="{x:Static local:Theme+DropZone.BackdropDenseColor}" />
   <SolidColorBrush x:Key="DropZoneShadowBrush" Color="{x:Static local:Theme+DropZone.ShadowColor}" />
+  <LinearGradientBrush x:Key="DropZoneBackdropGradientBrush" StartPoint="50%,0%" EndPoint="50%,100%">
+    <GradientStop Offset="0" Color="{x:Static local:Theme+DropZone.BackdropFadeColor}" />
+    <GradientStop Offset="0.3" Color="{x:Static local:Theme+DropZone.BackdropColor}" />
+    <GradientStop Offset="1" Color="{x:Static local:Theme+DropZone.BackdropDenseColor}" />
+  </LinearGradientBrush>
   <SolidColorBrush x:Key="DropZoneBorderBrush" Color="{DynamicResource AccentColor}" Opacity="0.67" />
   <SolidColorBrush x:Key="DropZoneHoverBorderBrush" Color="{DynamicResource AccentLightColor}" />
   <SolidColorBrush x:Key="DropZoneTextBrush" Color="{DynamicResource AccentColor}" />
@@ -493,8 +503,8 @@
   <SolidColorBrush x:Key="BarExperienceFillBrush" Color="{x:Static local:Theme+Bar.ExperienceFillColor}" />
   <SolidColorBrush x:Key="BarExperienceTrackBrush" Color="{x:Static local:Theme+Bar.ExperienceTrackColor}" />
   <SolidColorBrush x:Key="BarExperienceGainFillBrush" Color="{x:Static local:Theme+Bar.ExperienceGainFillColor}" />
-  <SolidColorBrush x:Key="BarMaximumExperienceFillBrush" Color="{x:Static local:Theme+Bar.MaximumExperienceFillColor}" />
-  <SolidColorBrush x:Key="BarMaximumExperienceTrackBrush" Color="{x:Static local:Theme+Bar.MaximumExperienceTrackColor}" />
+  <SolidColorBrush x:Key="BarMaxExperienceFillBrush" Color="{x:Static local:Theme+Bar.MaxExperienceFillColor}" />
+  <SolidColorBrush x:Key="BarMaxExperienceTrackBrush" Color="{x:Static local:Theme+Bar.MaxExperienceTrackColor}" />
   <SolidColorBrush x:Key="BarPendingExperienceFillBrush" Color="{x:Static local:Theme+Bar.PendingExperienceFillColor}" />
   <SolidColorBrush x:Key="BarPendingExperienceTrackBrush" Color="{x:Static local:Theme+Bar.PendingExperienceTrackColor}" />
   <LinearGradientBrush x:Key="BarRelightGradientBrush" StartPoint="50%,0%" EndPoint="50%,100%">
@@ -1002,6 +1012,9 @@
   <SolidColorBrush x:Key="BattleRainStreakBrush" Color="{x:Static local:Theme+Battle+Rain.StreakColor}" />
   <SolidColorBrush x:Key="BattleRainSplashBrush" Color="{x:Static local:Theme+Battle+Rain.SplashColor}" />
   <SolidColorBrush x:Key="BattleRainHazeBrush" Color="{x:Static local:Theme+Battle+Rain.HazeColor}" />
+  <SolidColorBrush x:Key="BattleSnowFlakeBrush" Color="{x:Static local:Theme+Battle+Snow.FlakeColor}" />
+  <SolidColorBrush x:Key="BattleSnowDriftBrush" Color="{x:Static local:Theme+Battle+Snow.DriftColor}" />
+  <SolidColorBrush x:Key="BattleSnowHazeBrush" Color="{x:Static local:Theme+Battle+Snow.HazeColor}" />
   <SolidColorBrush x:Key="BattleLightSunDawnBrush" Color="{x:Static local:Theme+Battle+Light.SunDawnColor}" />
   <SolidColorBrush x:Key="BattleLightSunMiddayBrush" Color="{x:Static local:Theme+Battle+Light.SunMiddayColor}" />
   <SolidColorBrush x:Key="BattleLightSunEveningBrush" Color="{x:Static local:Theme+Battle+Light.SunEveningColor}" />
@@ -1027,6 +1040,11 @@
   <SolidColorBrush x:Key="WorldHighlightExhaustedBrush" Color="{x:Static local:Theme+World+Highlight.ExhaustedColor}" />
   <SolidColorBrush x:Key="WorldHighlightHostileBrush" Color="{x:Static local:Theme+World+Highlight.HostileColor}" />
   <SolidColorBrush x:Key="WorldHighlightRiotBrush" Color="{x:Static local:Theme+World+Highlight.RiotColor}" />
+  <SolidColorBrush x:Key="WorldHighlightObjectBrush" Color="{x:Static local:Theme+World+Highlight.ObjectColor}" />
+  <SolidColorBrush x:Key="WorldHighlightOwnedBrush" Color="{x:Static local:Theme+World+Highlight.OwnedColor}" />
+
+  <SolidColorBrush x:Key="WorldMapGridLightLineBrush" Color="{x:Static local:Theme+World+MapGrid.LightLineColor}" />
+  <SolidColorBrush x:Key="WorldMapGridDarkLineBrush" Color="{x:Static local:Theme+World+MapGrid.DarkLineColor}" />
 
   <SolidColorBrush x:Key="WorldReachFillBrush" Color="{x:Static local:Theme+World+Reach.FillColor}" />
   <SolidColorBrush x:Key="WorldReachFeatherBrush" Color="{x:Static local:Theme+World+Reach.FeatherColor}" />

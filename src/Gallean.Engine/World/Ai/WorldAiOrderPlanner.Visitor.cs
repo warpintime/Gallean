@@ -135,17 +135,17 @@ internal partial class WorldAiOrderPlanner
     private int GetHitpointsRatio(WorldStack stack)
     {
         int current = 0;
-        int maximum = 0;
+        int max = 0;
 
         foreach ((WorldUnit unit, _) in stack.Units.GetUnits())
         {
             current += unit.Hitpoints;
-            maximum += Context.Engine.UnitStats.GetWorldUnitStats(unit).MaxHitpoints;
+            max += Context.Engine.UnitStats.GetWorldUnitStats(unit).MaxHitpoints;
         }
 
-        if (maximum > 0)
+        if (max > 0)
         {
-            return current * HitpointsScale / maximum;
+            return current * HitpointsScale / max;
         }
         else
         {
@@ -164,7 +164,7 @@ internal partial class WorldAiOrderPlanner
             return null;
         }
 
-        WorldPathMap? pathMap = Context.Pathfinding.GetPathMap(state, stack);
+        WorldPathMap? pathMap = Context.Pathfinding.GetPathMap(state, stack, avoidBattles: false);
 
         if (pathMap is null)
         {
@@ -177,7 +177,7 @@ internal partial class WorldAiOrderPlanner
             .Where(fortification => FortificationCalculator.GetOwner(fortification) == stack.OwnerId)
             .Select(fortification => new WorldAiTarget.Fortification(fortification.Id));
 
-        IReadOnlyList<WorldAiPathfinding.TargetPath> targetPaths = Context.Pathfinding.GetTargetPaths(state, pathMap, targets);
+        IReadOnlyList<WorldAiPathfinding.TargetPath> targetPaths = Context.Pathfinding.GetTargetPaths(state, stack, pathMap, targets);
 
         foreach (WorldAiPathfinding.TargetPath targetPath in targetPaths.OrderBy(targetPath => targetPath.Path.Cost))
         {

@@ -6,6 +6,7 @@ using Avalonia.Data;
 using Avalonia.Data.Core;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 
@@ -40,6 +41,8 @@ internal sealed partial class GameSurface : UserControl
     {
         InitializeComponent();
 
+        AddHandler(KeyDownEvent, OnHintsKeyDown, RoutingStrategies.Tunnel, true);
+        AddHandler(KeyUpEvent, OnHintsKeyUp, RoutingStrategies.Tunnel, true);
         AddHandler(PointerPressedEvent, OnDetailsPointerPressed, RoutingStrategies.Tunnel, true);
         AddHandler(PointerReleasedEvent, OnDetailsPointerReleased, RoutingStrategies.Tunnel, true);
         AddHandler(PointerCaptureLostEvent, OnDetailsPointerCaptureLost, RoutingStrategies.Tunnel, true);
@@ -141,6 +144,7 @@ internal sealed partial class GameSurface : UserControl
         else if (e.Property == LanguageProperty)
         {
             UpdateBindingTargets();
+            InvalidateLayout();
         }
         else if (e.Property == AssetScope.AssetsProperty || e.Property == BoundsProperty)
         {
@@ -209,6 +213,17 @@ internal sealed partial class GameSurface : UserControl
         }
     }
 
+    private void InvalidateLayout()
+    {
+        foreach (Visual visual in this.GetSelfAndVisualDescendants())
+        {
+            if (visual is Layoutable layoutable)
+            {
+                layoutable.InvalidateMeasure();
+            }
+        }
+    }
+
     private static void UpdateBindingTargets(AvaloniaObject target, IReadOnlyList<AvaloniaProperty> properties)
     {
         foreach (AvaloniaProperty property in properties)
@@ -242,6 +257,22 @@ internal sealed partial class GameSurface : UserControl
         }
 
         FocusTopScreen();
+    }
+
+    private void OnHintsKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.LeftAlt or Key.RightAlt)
+        {
+            ViewModel?.ShowHints = true;
+        }
+    }
+
+    private void OnHintsKeyUp(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.LeftAlt or Key.RightAlt)
+        {
+            ViewModel?.ShowHints = false;
+        }
     }
 
     private void OnDetailsPointerPressed(object? sender, PointerPressedEventArgs e)

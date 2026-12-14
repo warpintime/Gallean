@@ -61,7 +61,7 @@ public sealed class BattleRenderStateBuilderTests
             .WithAnimation(new AssetAnimationKey.BattleUnit(new UnitDefinitionId("ATK"), AssetAnimationKey.BattleUnitPose.Idle, BattleSide.Attacker), new AssetAnimationMetadata(FrameCount: 1, Width: 80, Height: 120, OffsetX: 375, OffsetY: 420, TriggerFrame: null, SecondTriggerFrame: null))
             .WithAnimation(new AssetAnimationKey.BattleUnit(new UnitDefinitionId("DEF"), AssetAnimationKey.BattleUnitPose.Idle, BattleSide.Defender), new AssetAnimationMetadata(FrameCount: 1, Width: 80, Height: 120, OffsetX: 375, OffsetY: 420, TriggerFrame: null, SecondTriggerFrame: null))
             .Build();
-        BattleRenderState renderState = new BattleRenderStateBuilder(state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background: background, environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+        BattleRenderState renderState = new BattleRenderStateBuilder(state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background: background, environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: new BattleActionTarget.Unit([new BattleUnitId(2)]),
@@ -111,12 +111,13 @@ public sealed class BattleRenderStateBuilderTests
             Placeholders: [],
             HitTargets:
             [
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6))
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84), new Rect(382.49183812639257, 301.5768226271999, 100.49832374721481, 43.47435474560027)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6), new Rect(477.0193576826751, 372.9073316004468, 102.84328463464983, 46.65733679910632))
             ],
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(60.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -167,7 +168,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState renderState = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -214,12 +215,13 @@ public sealed class BattleRenderStateBuilderTests
             Placeholders: [],
             HitTargets:
             [
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(410.037, 288.226, 45.408, 30.96)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6))
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(410.037, 288.226, 45.408, 30.96), new Rect(382.49183812639257, 301.5768226271999, 100.49832374721481, 43.47435474560027)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6), new Rect(477.0193576826751, 372.9073316004468, 102.84328463464983, 46.65733679910632))
             ],
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(15.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -274,7 +276,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState reachableState = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -287,7 +289,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState selectedState = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: new BattleActionTarget.Unit([ally.Id]),
@@ -457,7 +459,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState renderState = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -504,12 +506,13 @@ public sealed class BattleRenderStateBuilderTests
             Placeholders: [],
             HitTargets:
             [
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6))
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84), new Rect(382.49183812639257, 301.5768226271999, 100.49832374721481, 43.47435474560027)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6), new Rect(477.0193576826751, 372.9073316004468, 102.84328463464983, 46.65733679910632))
             ],
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(60.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -573,7 +576,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState renderState = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -620,12 +623,13 @@ public sealed class BattleRenderStateBuilderTests
             Placeholders: [],
             HitTargets:
             [
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6))
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84), new Rect(382.49183812639257, 301.5768226271999, 100.49832374721481, 43.47435474560027)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6), new Rect(477.0193576826751, 372.9073316004468, 102.84328463464983, 46.65733679910632))
             ],
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(60.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -689,7 +693,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState renderState = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -736,12 +740,13 @@ public sealed class BattleRenderStateBuilderTests
             Placeholders: [],
             HitTargets:
             [
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6))
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84), new Rect(382.49183812639257, 301.5768226271999, 100.49832374721481, 43.47435474560027)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6), new Rect(477.0193576826751, 372.9073316004468, 102.84328463464983, 46.65733679910632))
             ],
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(60.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -804,7 +809,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState renderState = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -851,11 +856,12 @@ public sealed class BattleRenderStateBuilderTests
             Placeholders: [],
             HitTargets:
             [
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6))
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6), new Rect(477.0193576826751, 372.9073316004468, 102.84328463464983, 46.65733679910632))
             ],
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(60.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -902,7 +908,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState renderState = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -910,7 +916,7 @@ public sealed class BattleRenderStateBuilderTests
             previousState: null).BuildState();
 
         Assert.That(renderState.HitTargets, Is.EqualTo([
-            new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(381.141, 222.178, 144.48, 185.76))
+            new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(381.141, 222.178, 144.48, 185.76), new Rect(382.49183812639257, 301.5768226271999, 100.49832374721481, 43.47435474560027))
         ]));
     }
 
@@ -958,7 +964,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState renderState = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: new BattleActionTarget.Unit([new BattleUnitId(2)]),
@@ -1008,12 +1014,13 @@ public sealed class BattleRenderStateBuilderTests
             Placeholders: [],
             HitTargets:
             [
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6))
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84), new Rect(382.49183812639257, 301.5768226271999, 100.49832374721481, 43.47435474560027)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6), new Rect(477.0193576826751, 372.9073316004468, 102.84328463464983, 46.65733679910632))
             ],
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(15.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -1066,7 +1073,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState renderState = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -1113,12 +1120,13 @@ public sealed class BattleRenderStateBuilderTests
             Placeholders: [],
             HitTargets:
             [
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(367.721, 225.554, 81.6, 122.4)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6))
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(367.721, 225.554, 81.6, 122.4), new Rect(305.192553327581, 265.84384653655195, 186.25689334483815, 78.54030692689605)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6), new Rect(477.0193576826751, 372.9073316004468, 102.84328463464983, 46.65733679910632))
             ],
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(60.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -1168,7 +1176,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState renderState = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -1215,12 +1223,13 @@ public sealed class BattleRenderStateBuilderTests
             Placeholders: [],
             HitTargets:
             [
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontBottom), new Rect(259.281, 305.338, 84.16, 126.24)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontTop), new Rect(618.421, 248.19, 82.72, 124.08))
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontBottom), new Rect(259.281, 305.338, 84.16, 126.24), new Rect(239.58685488892044, 364.2723217581967, 102.50829022215912, 46.243356483606604)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontTop), new Rect(618.421, 248.19, 82.72, 124.08), new Rect(599.0243409201473, 306.95182757523327, 100.83331815970553, 43.780344849533485))
             ],
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(60.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -1270,7 +1279,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState renderState = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -1317,12 +1326,13 @@ public sealed class BattleRenderStateBuilderTests
             Placeholders: [],
             HitTargets:
             [
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6))
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84), new Rect(382.49183812639257, 301.5768226271999, 100.49832374721481, 43.47435474560027)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6), new Rect(477.0193576826751, 372.9073316004468, 102.84328463464983, 46.65733679910632))
             ],
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(60.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -1375,7 +1385,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState renderState = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: new BattleActionTarget.Unit([new BattleUnitId(2), new BattleUnitId(3)]),
@@ -1442,13 +1452,14 @@ public sealed class BattleRenderStateBuilderTests
             Placeholders: [],
             HitTargets:
             [
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontTop), new Rect(618.421, 248.19, 82.72, 124.08)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6))
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84), new Rect(382.49183812639257, 301.5768226271999, 100.49832374721481, 43.47435474560027)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontTop), new Rect(618.421, 248.19, 82.72, 124.08), new Rect(599.0243409201473, 306.95182757523327, 100.83331815970553, 43.780344849533485)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6), new Rect(477.0193576826751, 372.9073316004468, 102.84328463464983, 46.65733679910632))
             ],
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(60.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -1497,7 +1508,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState renderState = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: new BattleActionTarget.Unit([new BattleUnitId(1), new BattleUnitId(3)]),
@@ -1547,12 +1558,13 @@ public sealed class BattleRenderStateBuilderTests
             Placeholders: [],
             HitTargets:
             [
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontBottom), new Rect(259.281, 305.338, 84.16, 126.24))
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84), new Rect(382.49183812639257, 301.5768226271999, 100.49832374721481, 43.47435474560027)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontBottom), new Rect(259.281, 305.338, 84.16, 126.24), new Rect(239.58685488892044, 364.2723217581967, 102.50829022215912, 46.243356483606604))
             ],
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(60.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -1611,7 +1623,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState renderState = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: new BattleActionTarget.Unit([new BattleUnitId(3)]),
@@ -1694,14 +1706,15 @@ public sealed class BattleRenderStateBuilderTests
             Placeholders: [],
             HitTargets:
             [
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.BackBottom), new Rect(154.431, 226.638, 82.16, 123.24)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontBottom), new Rect(259.281, 305.338, 84.16, 126.24)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6))
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84), new Rect(382.49183812639257, 301.5768226271999, 100.49832374721481, 43.47435474560027)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.BackBottom), new Rect(154.431, 226.638, 82.16, 123.24), new Rect(135.15933533263797, 285.31928786274835, 100.1633293347241, 42.84942427450338)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontBottom), new Rect(259.281, 305.338, 84.16, 126.24), new Rect(239.58685488892044, 364.2723217581967, 102.50829022215912, 46.243356483606604)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6), new Rect(477.0193576826751, 372.9073316004468, 102.84328463464983, 46.65733679910632))
             ],
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(60.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -1756,7 +1769,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState renderState = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: new BattleActionTarget.Summon([new BattleGridTile(BattleSide.Attacker, GridPosition.BackCenter)]),
@@ -1827,15 +1840,16 @@ public sealed class BattleRenderStateBuilderTests
             ],
             HitTargets:
             [
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontTop), new Rect(520.411, 233.566, 44.66, 30.45)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontTop), new Rect(502.141, 178.756, 81.2, 81.2)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.BackCenter), new Rect(282.421, 158.374, 80.64, 80.64))
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontTop), new Rect(520.411, 233.566, 44.66, 30.45), new Rect(493.32932415761934, 247.49043281199226, 98.82335168476123, 41.171134376015544)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84), new Rect(382.49183812639257, 301.5768226271999, 100.49832374721481, 43.47435474560027)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6), new Rect(477.0193576826751, 372.9073316004468, 102.84328463464983, 46.65733679910632)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontTop), new Rect(502.141, 178.756, 81.2, 81.2), new Rect(493.32932415761934, 247.49043281199226, 98.82335168476123, 41.171134376015544)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.BackCenter), new Rect(282.421, 158.374, 80.64, 80.64), new Rect(273.6643185701101, 226.92990554715382, 98.1533628597798, 40.29618890569235))
             ],
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(60.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -1902,7 +1916,7 @@ public sealed class BattleRenderStateBuilderTests
             .WithAnimation(new AssetAnimationKey.BattleUnit(new UnitDefinitionId("DEF"), AssetAnimationKey.BattleUnitPose.Idle, BattleSide.Defender), new AssetAnimationMetadata(FrameCount: 1, Width: 80, Height: 120, OffsetX: 375, OffsetY: 420, TriggerFrame: null, SecondTriggerFrame: null))
             .Build();
 
-        BattleRenderState renderState = new BattleRenderStateBuilder(baseState, currentState, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background: background, environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+        BattleRenderState renderState = new BattleRenderStateBuilder(baseState, currentState, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background: background, environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -1965,12 +1979,13 @@ public sealed class BattleRenderStateBuilderTests
             Placeholders: [],
             HitTargets:
             [
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6))
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84), new Rect(382.49183812639257, 301.5768226271999, 100.49832374721481, 43.47435474560027)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6), new Rect(477.0193576826751, 372.9073316004468, 102.84328463464983, 46.65733679910632))
             ],
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(60.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -2021,7 +2036,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState first = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -2062,7 +2077,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState carried = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -2106,7 +2121,7 @@ public sealed class BattleRenderStateBuilderTests
         AssetSpriteKey.BattleBackground background = new(new AssetSpriteKey.BattleLocation.Terrain(WorldMapTerrain.Undead), 0);
 
         BattleRenderState renderState = new BattleRenderStateBuilder(
-            state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background, new BattleEnvironment(BattleTimeOfDay.Midday, Rain: true, Storm: false),
+            state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background, new BattleEnvironment(BattleTimeOfDay.Midday, Rain: true, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -2122,6 +2137,7 @@ public sealed class BattleRenderStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             [BattleFluidConfiguration.MakeFog()],
             BattleRainConfiguration.MakeDefault(),
+            SnowConfiguration: null,
             new AnimationRate(30.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -2148,7 +2164,7 @@ public sealed class BattleRenderStateBuilderTests
         AssetSpriteKey.BattleBackground background = new(new AssetSpriteKey.BattleLocation.City(), 3);
 
         BattleRenderState renderState = new BattleRenderStateBuilder(
-            state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background, new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background, new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -2170,6 +2186,7 @@ public sealed class BattleRenderStateBuilderTests
             ]),
             [BattleFluidConfiguration.MakeFog()],
             BattleRainConfiguration.MakeDefault(),
+            SnowConfiguration: null,
             new AnimationRate(30.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -2196,7 +2213,7 @@ public sealed class BattleRenderStateBuilderTests
         AssetSpriteKey.BattleBackground background = new(new AssetSpriteKey.BattleLocation.Capital(WorldRace.Elf), 0);
 
         BattleRenderState renderState = new BattleRenderStateBuilder(
-            state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background, new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background, new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -2218,6 +2235,7 @@ public sealed class BattleRenderStateBuilderTests
             ]),
             [BattleFluidConfiguration.MakeWater()],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(15.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -2244,7 +2262,7 @@ public sealed class BattleRenderStateBuilderTests
         AssetSpriteKey.BattleBackground background = new(new AssetSpriteKey.BattleLocation.Capital(WorldRace.Human), 0);
 
         BattleRenderState renderState = new BattleRenderStateBuilder(
-            state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background, new BattleEnvironment(BattleTimeOfDay.Dusk, Rain: false, Storm: false),
+            state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background, new BattleEnvironment(BattleTimeOfDay.Dusk, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -2264,6 +2282,7 @@ public sealed class BattleRenderStateBuilderTests
             ]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(15.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -2290,7 +2309,7 @@ public sealed class BattleRenderStateBuilderTests
         AssetSpriteKey.BattleBackground background = new(new AssetSpriteKey.BattleLocation.Terrain(WorldMapTerrain.Undead), 0);
 
         BattleRenderState renderState = new BattleRenderStateBuilder(
-            state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background, new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background, new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -2306,6 +2325,7 @@ public sealed class BattleRenderStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             [BattleFluidConfiguration.MakeFog()],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(15.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -2332,7 +2352,7 @@ public sealed class BattleRenderStateBuilderTests
         AssetSpriteKey.BattleBackground background = new(new AssetSpriteKey.BattleLocation.Terrain(WorldMapTerrain.Undead), 0);
 
         BattleRenderState renderState = new BattleRenderStateBuilder(
-            state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background, new BattleEnvironment(BattleTimeOfDay.Midday, Rain: true, Storm: true),
+            state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background, new BattleEnvironment(BattleTimeOfDay.Midday, Rain: true, Storm: true, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -2348,6 +2368,7 @@ public sealed class BattleRenderStateBuilderTests
             BattleLightConfiguration.MakeMidday([]) with { Storm = BattleStormConfiguration.MakeDefault() },
             [BattleFluidConfiguration.MakeFog()],
             BattleRainConfiguration.MakeDefault(),
+            SnowConfiguration: null,
             new AnimationRate(30.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -2374,7 +2395,7 @@ public sealed class BattleRenderStateBuilderTests
         AssetSpriteKey.BattleBackground background = new(new AssetSpriteKey.BattleLocation.Terrain(WorldMapTerrain.Undead), 0);
 
         BattleRenderState renderState = new BattleRenderStateBuilder(
-            state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background, new BattleEnvironment(BattleTimeOfDay.Dusk, Rain: true, Storm: false),
+            state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background, new BattleEnvironment(BattleTimeOfDay.Dusk, Rain: true, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -2390,6 +2411,7 @@ public sealed class BattleRenderStateBuilderTests
             BattleLightConfiguration.MakeDusk([]),
             [BattleFluidConfiguration.MakeFog()],
             BattleRainConfiguration.MakeDefault(),
+            SnowConfiguration: null,
             new AnimationRate(30.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -2454,7 +2476,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState renderState = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
             isAiTurn: false,
             selectedTarget: null,
@@ -2537,14 +2559,15 @@ public sealed class BattleRenderStateBuilderTests
             Placeholders: [],
             HitTargets:
             [
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontBottom), new Rect(259.281, 305.338, 84.16, 126.24)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontBottom), new Rect(353.191, 377.566, 86.0, 129.0))
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84), new Rect(382.49183812639257, 301.5768226271999, 100.49832374721481, 43.47435474560027)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontBottom), new Rect(259.281, 305.338, 84.16, 126.24), new Rect(239.58685488892044, 364.2723217581967, 102.50829022215912, 46.243356483606604)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6), new Rect(477.0193576826751, 372.9073316004468, 102.84328463464983, 46.65733679910632)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontBottom), new Rect(353.191, 377.566, 86.0, 129.0), new Rect(333.0143744452029, 436.64316319631155, 104.85325110959413, 49.545673607376905))
             ],
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(60.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
@@ -2594,7 +2617,7 @@ public sealed class BattleRenderStateBuilderTests
         BattleRenderState renderState = new BattleRenderStateBuilder(
             state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata,
             background: background,
-            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false),
+            environment: new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: false, BattleWindDirection.RightToLeft),
             positions: new BattlePositions(Attacker: BattlePosition.Right, Defender: BattlePosition.Left),
             isAiTurn: false,
             selectedTarget: null,
@@ -2647,14 +2670,144 @@ public sealed class BattleRenderStateBuilderTests
             ],
             HitTargets:
             [
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6)),
-                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.BackCenter), new Rect(610.441, 396.876, 86.8, 86.8))
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Defender, GridPosition.FrontCenter), new Rect(401.781, 242.818, 82.56, 123.84), new Rect(382.49183812639257, 301.5768226271999, 100.49832374721481, 43.47435474560027)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.FrontCenter), new Rect(496.791, 313.946, 84.4, 126.6), new Rect(477.0193576826751, 372.9073316004468, 102.84328463464983, 46.65733679910632)),
+                new BattleRenderState.HitTarget(new BattleGridTile(BattleSide.Attacker, GridPosition.BackCenter), new Rect(610.441, 396.876, 86.8, 86.8), new Rect(600.9118828264669, 466.87223655574616, 105.85823434706627, 50.96752688850763))
             ],
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             new AnimationRate(60.0));
+
+        Assert.That(renderState, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void SnowTest()
+    {
+        BattleState state = new(
+            UnitGrid<BattleUnit>.Empty,
+            UnitGrid<BattleUnit>.Empty,
+            new BattleUnitTurn(new BattleUnitId(1), BattleUnitTurnType.Normal),
+            TurnQueue: [],
+            WaitingQueue: [],
+            Items: [],
+            CurrentRound: BattleRound.Normal(1),
+            Outcome: null,
+            Modifiers: BattleModifiers.None,
+            Info: TestHelpers.SimpleBattleInfo());
+
+        IGameDefinitionProvider definitions = new TestGameDefinitionProviderBuilder().Build();
+        IUnitStatsProvider stats = new UnitStatsProvider(definitions, new GlobalVariables(), GameScenarioProvider.Empty.Definition);
+        IAssetMetadataProvider assetMetadata = new TestMetadataProviderBuilder().Build();
+        AssetSpriteKey.BattleBackground background = new(new AssetSpriteKey.BattleLocation.Terrain(WorldMapTerrain.Dwarf), 0);
+
+        BattleRenderState renderState = new BattleRenderStateBuilder(
+            state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background, new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: true, BattleWindDirection.RightToLeft),
+            positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
+            isAiTurn: false,
+            selectedTarget: null,
+            actionTargets: new Dictionary<BattleGridTile, BattleActionTarget>(),
+            previousState: null).BuildState();
+
+        BattleRenderState expected = new(
+            background,
+            new BattleMarkerConfiguration(0.45, 0.45),
+            Units: [],
+            Placeholders: [],
+            HitTargets: [],
+            BattleLightConfiguration.MakeMidday([]),
+            FluidConfigurations: [],
+            RainConfiguration: null,
+            BattleSnowConfiguration.MakeRightToLeft(),
+            new AnimationRate(30.0));
+
+        Assert.That(renderState, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void SnowlessTest()
+    {
+        BattleState state = new(
+            UnitGrid<BattleUnit>.Empty,
+            UnitGrid<BattleUnit>.Empty,
+            new BattleUnitTurn(new BattleUnitId(1), BattleUnitTurnType.Normal),
+            TurnQueue: [],
+            WaitingQueue: [],
+            Items: [],
+            CurrentRound: BattleRound.Normal(1),
+            Outcome: null,
+            Modifiers: BattleModifiers.None,
+            Info: TestHelpers.SimpleBattleInfo());
+
+        IGameDefinitionProvider definitions = new TestGameDefinitionProviderBuilder().Build();
+        IUnitStatsProvider stats = new UnitStatsProvider(definitions, new GlobalVariables(), GameScenarioProvider.Empty.Definition);
+        IAssetMetadataProvider assetMetadata = new TestMetadataProviderBuilder().Build();
+        AssetSpriteKey.BattleBackground background = new(new AssetSpriteKey.BattleLocation.Terrain(WorldMapTerrain.Dwarf), 0);
+
+        BattleRenderState renderState = new BattleRenderStateBuilder(
+            state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background, new BattleEnvironment(BattleTimeOfDay.Midday, Rain: true, Storm: true, Snow: false, BattleWindDirection.RightToLeft),
+            positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
+            isAiTurn: false,
+            selectedTarget: null,
+            actionTargets: new Dictionary<BattleGridTile, BattleActionTarget>(),
+            previousState: null).BuildState();
+
+        BattleRenderState expected = new(
+            background,
+            new BattleMarkerConfiguration(0.45, 0.45),
+            Units: [],
+            Placeholders: [],
+            HitTargets: [],
+            BattleLightConfiguration.MakeMidday([]),
+            FluidConfigurations: [],
+            RainConfiguration: null,
+            SnowConfiguration: null,
+            AnimationRate.Sprites);
+
+        Assert.That(renderState, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void LeftToRightSnowTest()
+    {
+        BattleState state = new(
+            UnitGrid<BattleUnit>.Empty,
+            UnitGrid<BattleUnit>.Empty,
+            new BattleUnitTurn(new BattleUnitId(1), BattleUnitTurnType.Normal),
+            TurnQueue: [],
+            WaitingQueue: [],
+            Items: [],
+            CurrentRound: BattleRound.Normal(1),
+            Outcome: null,
+            Modifiers: BattleModifiers.None,
+            Info: TestHelpers.SimpleBattleInfo());
+
+        IGameDefinitionProvider definitions = new TestGameDefinitionProviderBuilder().Build();
+        IUnitStatsProvider stats = new UnitStatsProvider(definitions, new GlobalVariables(), GameScenarioProvider.Empty.Definition);
+        IAssetMetadataProvider assetMetadata = new TestMetadataProviderBuilder().Build();
+        AssetSpriteKey.BattleBackground background = new(new AssetSpriteKey.BattleLocation.Terrain(WorldMapTerrain.Dwarf), 0);
+
+        BattleRenderState renderState = new BattleRenderStateBuilder(
+            state, state, stats, definitions, TestGameTextProvider.Instance, assetMetadata, background, new BattleEnvironment(BattleTimeOfDay.Midday, Rain: false, Storm: false, Snow: true, BattleWindDirection.LeftToRight),
+            positions: new BattlePositions(Attacker: BattlePosition.Left, Defender: BattlePosition.Right),
+            isAiTurn: false,
+            selectedTarget: null,
+            actionTargets: new Dictionary<BattleGridTile, BattleActionTarget>(),
+            previousState: null).BuildState();
+
+        BattleRenderState expected = new(
+            background,
+            new BattleMarkerConfiguration(0.45, 0.45),
+            Units: [],
+            Placeholders: [],
+            HitTargets: [],
+            BattleLightConfiguration.MakeMidday([]),
+            FluidConfigurations: [],
+            RainConfiguration: null,
+            BattleSnowConfiguration.MakeLeftToRight(),
+            new AnimationRate(30.0));
 
         Assert.That(renderState, Is.EqualTo(expected));
     }

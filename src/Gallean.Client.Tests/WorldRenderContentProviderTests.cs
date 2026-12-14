@@ -17,9 +17,9 @@ public sealed class WorldRenderContentProviderTests
             [builder.CreateSprite(color, 64, 32), builder.CreateSprite(color, 64, 32), builder.CreateSprite(color, 64, 32), builder.CreateSprite(color, 64, 32)]);
 
         return builder
-            .ResolveSprite(key => key is AssetSpriteKey.Ground ? smallSprite : bigSprite)
-            .ResolveAnimation(_ => animation)
-            .ResolveSound(_ => null)
+            .ResolveSprite(key => key is AssetSpriteKey.Ground ? smallSprite : bigSprite, long.MaxValue)
+            .ResolveAnimation(_ => animation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
     }
 
@@ -67,6 +67,7 @@ public sealed class WorldRenderContentProviderTests
             FogTiles: fogTiles,
             SelectedPath: null,
             Cursors: [],
+            MapGrid: null,
             Reach: null,
             Highlights: new HighlightOverlay([]),
             Minimap: new MinimapState(side, side, [], []));

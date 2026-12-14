@@ -150,6 +150,7 @@ internal sealed class SingleViewGameHost : IGameHost
 
     private void OnSuspending(object? sender, EventArgs e)
     {
+        game?.ShowHints = false;
         game?.WriteExitSaveAsync().FileAndForget();
     }
 }

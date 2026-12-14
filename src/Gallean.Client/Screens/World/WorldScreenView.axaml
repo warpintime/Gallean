@@ -82,47 +82,36 @@
     <local:WorldVisual x:Name="World" IsHitboxOverlayVisible="{Binding Game.DevTools.IsHitboxOverlayEnabled}" />
 
     <Panel Classes="hud" Classes.battle="{Binding IsInBattle}" Classes.inactive="{Binding !IsActive}">
-      <local:AnchorPanel x:Name="ActionWheelAnchor" UseLayoutRounding="False">
-        <local:HoverItemsControl Classes="world-wheel cached"
-                                 Classes.open="{Binding IsActionWheelVisible}"
-                                 ItemsSource="{Binding ActionWheel.Items}">
-          <local:HoverItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="local:WorldActionWheelItemViewModel">
-              <Button Classes="socket world wheel"
-                      Classes.highlighted="{Binding IsHighlighted}"
-                      Command="{Binding #Screen.((local:WorldScreenViewModel)DataContext).ActivateStackActionCommand}"
-                      CommandParameter="{Binding Action}">
-                <local:IconVisual Moniker="{Binding Icon}" />
-              </Button>
-            </DataTemplate>
-          </local:HoverItemsControl.ItemTemplate>
-        </local:HoverItemsControl>
-      </local:AnchorPanel>
-
       <StackPanel x:Name="Nav"
                   Classes="cached pill-group"
                   Orientation="Horizontal"
                   HorizontalAlignment="Left"
                   VerticalAlignment="Top"
                   Margin="14,10,0,0">
-        <Button Classes="pill primary" Command="{Binding OpenCapitalCommand}">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <local:IconVisual Moniker="Capital" />
-            <local:HotkeyLabel Text="{local:Text 'Capital'}" Hotkey="C" />
-          </StackPanel>
-        </Button>
-        <Button Classes="pill" local:PlateChrome.TextureSeed="2" Command="{Binding OpenSpellbookCommand}">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <local:IconVisual Moniker="Spellbook" />
-            <local:HotkeyLabel Text="{local:Text 'Spellbook'}" Hotkey="B" />
-          </StackPanel>
-        </Button>
-        <Button Classes="pill" local:PlateChrome.TextureSeed="3" Command="{Binding OpenQuestCommand}">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <local:IconVisual Moniker="Quest" />
-            <local:HotkeyLabel Text="{local:Text 'Quest'}" Hotkey="U" />
-          </StackPanel>
-        </Button>
+        <local:HotkeyHint Text="{local:Text 'C'}">
+          <Button Classes="pill primary" Command="{Binding OpenCapitalCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <local:IconVisual Moniker="Capital" />
+              <local:HotkeyLabel Text="{local:Text 'Capital'}" Hotkey="C" />
+            </StackPanel>
+          </Button>
+        </local:HotkeyHint>
+        <local:HotkeyHint Text="{local:Text 'B'}">
+          <Button Classes="pill" local:PlateChrome.TextureSeed="2" Command="{Binding OpenSpellbookCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <local:IconVisual Moniker="Spellbook" />
+              <local:HotkeyLabel Text="{local:Text 'Spellbook'}" Hotkey="B" />
+            </StackPanel>
+          </Button>
+        </local:HotkeyHint>
+        <local:HotkeyHint Text="{local:Text 'U'}">
+          <Button Classes="pill" local:PlateChrome.TextureSeed="3" Command="{Binding OpenQuestCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <local:IconVisual Moniker="Quest" />
+              <local:HotkeyLabel Text="{local:Text 'Quest'}" Hotkey="U" />
+            </StackPanel>
+          </Button>
+        </local:HotkeyHint>
       </StackPanel>
 
       <StackPanel x:Name="TopCenter" Spacing="6" VerticalAlignment="Top" Margin="0,10,0,0">
@@ -133,23 +122,57 @@
                 ToolTip.ShowDelay="0">
           <ToolTip.Tip>
             <ToolTip MaxWidth="480">
-              <StackPanel Spacing="8"
-                          Grid.IsSharedSizeScope="True"
-                          DataContext="{Binding Status.Income}"
-                          x:DataType="local:WorldIncomeViewModel">
-                <local:OutlinedTextBlock Text="{local:Text 'Income per turn'}" Classes="h4" />
-                <StackPanel Spacing="4">
-                  <Grid>
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="IncomeName" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="IncomeCapital" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="IncomeNodes" />
-                      <ColumnDefinition Width="Auto" SharedSizeGroup="IncomeTotal" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="1" Classes="income-cell caption" Text="{local:Text 'Capital'}" Foreground="{StaticResource SecondaryTextBrush}" />
-                    <TextBlock Grid.Column="2" Classes="income-cell caption" Text="{local:Text 'Sources'}" Foreground="{StaticResource SecondaryTextBrush}" />
-                    <TextBlock Grid.Column="3" Classes="income-cell caption" Text="{local:Text 'Total'}" Foreground="{StaticResource SecondaryTextBrush}" />
-                  </Grid>
+              <StackPanel Spacing="16">
+                <StackPanel Spacing="8"
+                            Grid.IsSharedSizeScope="True"
+                            DataContext="{Binding Status.Income}"
+                            x:DataType="local:WorldIncomeViewModel">
+                  <local:OutlinedTextBlock Text="{local:Text 'Income per turn'}" Classes="h4" />
+                  <StackPanel Spacing="4">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="IncomeName" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="IncomeCapital" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="IncomeNodes" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="IncomeTotal" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Grid.Column="1" Classes="income-cell caption" Text="{local:Text 'Capital'}" Foreground="{StaticResource SecondaryTextBrush}" />
+                      <TextBlock Grid.Column="2" Classes="income-cell caption" Text="{local:Text 'Sources'}" Foreground="{StaticResource SecondaryTextBrush}" />
+                      <TextBlock Grid.Column="3" Classes="income-cell caption" Text="{local:Text 'Total'}" Foreground="{StaticResource SecondaryTextBrush}" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <StackPanel Spacing="4" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="local:WorldIncomeRowViewModel">
+                          <Grid>
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="Auto" SharedSizeGroup="IncomeName" />
+                              <ColumnDefinition Width="Auto" SharedSizeGroup="IncomeCapital" />
+                              <ColumnDefinition Width="Auto" SharedSizeGroup="IncomeNodes" />
+                              <ColumnDefinition Width="Auto" SharedSizeGroup="IncomeTotal" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
+                              <local:IconVisual Moniker="{Binding Icon}" Width="18" Height="18" VerticalAlignment="Center" />
+                              <TextBlock Classes="body" Text="{Binding Name}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Classes="income-cell body" Text="{Binding CapitalIncomeText}" Foreground="{StaticResource SecondaryTextBrush}" />
+                            <TextBlock Grid.Column="2" Classes="income-cell body" Text="{Binding ResourceNodesIncomeText}" Foreground="{StaticResource SecondaryTextBrush}" />
+                            <TextBlock Grid.Column="3" Classes="income-cell body" Text="{Binding IncomeText}" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </StackPanel>
+                <StackPanel Spacing="8"
+                            Grid.IsSharedSizeScope="True"
+                            DataContext="{Binding Status.Terrain}"
+                            x:DataType="local:WorldTerrainViewModel">
+                  <local:OutlinedTextBlock Text="{local:Text 'Land transformed'}" Classes="h4" />
                   <ItemsControl ItemsSource="{Binding Rows}">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate>
@@ -157,21 +180,17 @@
                       </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="local:WorldIncomeRowViewModel">
+                      <DataTemplate x:DataType="local:WorldTerrainRowViewModel">
                         <Grid>
                           <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" SharedSizeGroup="IncomeName" />
-                            <ColumnDefinition Width="Auto" SharedSizeGroup="IncomeCapital" />
-                            <ColumnDefinition Width="Auto" SharedSizeGroup="IncomeNodes" />
-                            <ColumnDefinition Width="Auto" SharedSizeGroup="IncomeTotal" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="TerrainName" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="TerrainPercentage" />
                           </Grid.ColumnDefinitions>
                           <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
-                            <local:IconVisual Moniker="{Binding Icon}" Width="18" Height="18" VerticalAlignment="Center" />
-                            <TextBlock Classes="body" Text="{Binding Name}" VerticalAlignment="Center" />
+                            <local:SpriteVisual Classes="terrain-shield" SpriteKey="{Binding ShieldKey}" Stretch="Uniform" />
+                            <TextBlock Classes="terrain-cell body" Classes.own="{Binding IsViewPlayer}" Text="{Binding Name}" VerticalAlignment="Center" />
                           </StackPanel>
-                          <TextBlock Grid.Column="1" Classes="income-cell body" Text="{Binding CapitalIncomeText}" Foreground="{StaticResource SecondaryTextBrush}" />
-                          <TextBlock Grid.Column="2" Classes="income-cell body" Text="{Binding ResourceNodesIncomeText}" Foreground="{StaticResource SecondaryTextBrush}" />
-                          <TextBlock Grid.Column="3" Classes="income-cell body" Text="{Binding IncomeText}" />
+                          <TextBlock Grid.Column="1" Classes="income-cell terrain-cell body" Classes.own="{Binding IsViewPlayer}" Text="{Binding PercentageText}" />
                         </Grid>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -253,7 +272,7 @@
                 </Panel>
               </Panel>
             </Panel>
-            <Button Classes="socket world minimap-lord" local:PlateChrome.TextureSeed="5" Command="{Binding OpenCapitalCommand}">
+            <Button Classes="socket world minimap-lord" local:PlateChrome.TextureSeed="5" Command="{Binding OpenDiplomacyCommand}">
               <Border Classes="minimap-portrait">
                 <Panel>
                   <local:SpriteVisual SpriteKey="{Binding Status.PortraitKey}" />
@@ -315,6 +334,8 @@
                         Classes.finished="{Binding IsFinished}"
                         Command="{Binding #Screen.((local:WorldScreenViewModel)DataContext).SelectStackItemCommand}"
                         CommandParameter="{Binding StackId}"
+                        PointerEntered="OnStackCardPointerEntered"
+                        PointerExited="OnStackCardPointerExited"
                         PointerPressed="OnStackCardPointerPressed"
                         DoubleTapped="OnStackCardDoubleTapped"
                         PointerReleased="OnStackCardPointerReleased"
@@ -322,66 +343,110 @@
                   <Panel>
                     <local:SpriteVisual SpriteKey="{Binding PortraitKey}" />
                     <Image Classes="overlay" Source="{x:Static local:SolidTexture.Black}" Stretch="Fill" RenderOptions.BitmapBlendingMode="SourceAtop" />
-                    <local:OutlinedTextBlock Classes="moves">
-                      <local:OutlinedTextBlock.Text>
-                        <MultiBinding StringFormat="{}{0}/{1}">
-                          <Binding Path="MovementPoints" />
-                          <Binding Path="MaxMovementPoints" />
-                        </MultiBinding>
-                      </local:OutlinedTextBlock.Text>
-                    </local:OutlinedTextBlock>
+                    <Grid Classes="world-stack-card-moves" ColumnDefinitions="*,Auto,*">
+                      <local:OutlinedTextBlock Grid.Column="1" Classes="moves">
+                        <local:OutlinedTextBlock.Text>
+                          <MultiBinding StringFormat="{}{0}/{1}">
+                            <Binding Path="MovementPoints" />
+                            <Binding Path="MaxMovementPoints" />
+                          </MultiBinding>
+                        </local:OutlinedTextBlock.Text>
+                      </local:OutlinedTextBlock>
+                      <local:HotkeyHint Text="{Binding Hotkey}" IsVisible="{Binding Hotkey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      <Border Grid.Column="2" Classes="world-stack-card-badge" IsVisible="{Binding IsInFortification}">
+                        <local:IconVisual Moniker="Fortification" />
+                      </Border>
+                    </Grid>
                     <local:OutlinedTextBlock Classes="object-name compact name" Text="{Binding LeaderName}" />
-                    <Border Classes="world-stack-card-badge" IsVisible="{Binding IsInFortification}">
-                      <local:IconVisual Moniker="Fortification" />
-                    </Border>
                   </Panel>
                 </Button>
-                <StackPanel Classes="world-stack-card-actions" IsVisible="{Binding IsSelected}">
-                  <Panel>
-                    <Button x:Name="InspectButton"
-                            Classes="socket world card"
-                            Command="{Binding #Screen.((local:WorldScreenViewModel)DataContext).InspectStackCommand}">
-                      <local:IconVisual Moniker="Stack" />
-                    </Button>
-                    <local:AnchorPanel Classes="world-caption-anchor" IsVisible="{Binding #InspectButton.IsPointerOver}">
-                      <StackPanel Classes="world-caption">
-                        <local:OutlinedTextBlock Classes="world-caption" Text="{local:Text 'Inspect'}" />
-                        <Border Classes="keycap">
-                          <TextBlock Text="{local:Text 'T'}" />
-                        </Border>
-                      </StackPanel>
-                    </local:AnchorPanel>
-                  </Panel>
-                  <Panel>
-                    <Button x:Name="ContinueButton"
-                            Classes="socket world card"
-                            Command="{Binding #Screen.((local:WorldScreenViewModel)DataContext).ContinuePathCommand}">
-                      <local:IconVisual Moniker="ChevronsRight" />
-                    </Button>
-                    <local:AnchorPanel Classes="world-caption-anchor" IsVisible="{Binding #ContinueButton.IsPointerOver}">
-                      <StackPanel Classes="world-caption">
-                        <local:OutlinedTextBlock Classes="world-caption" Text="{local:Text 'Continue'}" />
-                        <Border Classes="keycap">
-                          <TextBlock Text="{local:Text 'M'}" />
-                        </Border>
-                      </StackPanel>
-                    </local:AnchorPanel>
-                  </Panel>
-                  <Panel>
-                    <Button x:Name="FinishButton"
-                            Classes="socket world card"
-                            Command="{Binding #Screen.((local:WorldScreenViewModel)DataContext).FinishStackCommand}">
-                      <local:IconVisual Moniker="Check" />
-                    </Button>
-                    <local:AnchorPanel Classes="world-caption-anchor" IsVisible="{Binding #FinishButton.IsPointerOver}">
-                      <StackPanel Classes="world-caption">
-                        <local:OutlinedTextBlock Classes="world-caption" Text="{local:Text 'Done'}" />
-                        <Border Classes="keycap">
-                          <TextBlock Text="{local:Text 'Enter'}" />
-                        </Border>
-                      </StackPanel>
-                    </local:AnchorPanel>
-                  </Panel>
+                <StackPanel Classes="world-stack-card-actions"
+                            Classes.stack-actions="{Binding #Screen.((local:WorldScreenViewModel)DataContext).StackActions.HasItems, FallbackValue=False}"
+                            IsVisible="{Binding IsSelected}">
+                  <ItemsControl Classes="world-stack-card-stack-actions"
+                                IsVisible="{Binding #Screen.((local:WorldScreenViewModel)DataContext).StackActions.HasItems, FallbackValue=False}"
+                                ItemsSource="{Binding #Screen.((local:WorldScreenViewModel)DataContext).StackActions.Items}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Classes="world-stack-card-action-row" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="local:WorldStackActionItemViewModel">
+                        <Panel x:Name="ActionSlot" Background="Transparent">
+                          <local:HotkeyHint Text="{Binding Hotkey}">
+                            <Button Classes="socket world card"
+                                    Classes.highlighted="{Binding IsHighlighted}"
+                                    Command="{Binding #Screen.((local:WorldScreenViewModel)DataContext).ActivateStackActionCommand}"
+                                    CommandParameter="{Binding Action}">
+                              <local:IconVisual Moniker="{Binding Icon}" />
+                            </Button>
+                          </local:HotkeyHint>
+                          <local:AnchorPanel Classes="world-caption-anchor" IsVisible="{Binding #ActionSlot.IsPointerOver}">
+                            <StackPanel Classes="world-caption">
+                              <local:OutlinedTextBlock Classes="world-caption" Text="{Binding Label}" />
+                              <Border Classes="keycap">
+                                <TextBlock Text="{Binding Hotkey}" />
+                              </Border>
+                            </StackPanel>
+                          </local:AnchorPanel>
+                        </Panel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <StackPanel Classes="world-stack-card-action-row">
+                    <Panel>
+                      <local:HotkeyHint Text="{local:Text 'T'}">
+                        <Button x:Name="InspectButton"
+                                Classes="socket world card"
+                                Command="{Binding #Screen.((local:WorldScreenViewModel)DataContext).InspectStackCommand}">
+                          <local:IconVisual Moniker="Stack" />
+                        </Button>
+                      </local:HotkeyHint>
+                      <local:AnchorPanel Classes="world-caption-anchor" IsVisible="{Binding #InspectButton.IsPointerOver}">
+                        <StackPanel Classes="world-caption">
+                          <local:OutlinedTextBlock Classes="world-caption" Text="{local:Text 'Inspect'}" />
+                          <Border Classes="keycap">
+                            <TextBlock Text="{local:Text 'T'}" />
+                          </Border>
+                        </StackPanel>
+                      </local:AnchorPanel>
+                    </Panel>
+                    <Panel>
+                      <local:HotkeyHint Text="{local:Text 'M'}">
+                        <Button x:Name="ContinueButton"
+                                Classes="socket world card"
+                                Command="{Binding #Screen.((local:WorldScreenViewModel)DataContext).ContinuePathCommand}">
+                          <local:IconVisual Moniker="ChevronsRight" />
+                        </Button>
+                      </local:HotkeyHint>
+                      <local:AnchorPanel Classes="world-caption-anchor" IsVisible="{Binding #ContinueButton.IsPointerOver}">
+                        <StackPanel Classes="world-caption">
+                          <local:OutlinedTextBlock Classes="world-caption" Text="{local:Text 'Continue'}" />
+                          <Border Classes="keycap">
+                            <TextBlock Text="{local:Text 'M'}" />
+                          </Border>
+                        </StackPanel>
+                      </local:AnchorPanel>
+                    </Panel>
+                    <Panel>
+                      <local:HotkeyHint Text="{local:Text 'Enter'}">
+                        <Button x:Name="FinishButton"
+                                Classes="socket world card"
+                                Command="{Binding #Screen.((local:WorldScreenViewModel)DataContext).FinishStackCommand}">
+                          <local:IconVisual Moniker="Check" />
+                        </Button>
+                      </local:HotkeyHint>
+                      <local:AnchorPanel Classes="world-caption-anchor" IsVisible="{Binding #FinishButton.IsPointerOver}">
+                        <StackPanel Classes="world-caption">
+                          <local:OutlinedTextBlock Classes="world-caption" Text="{local:Text 'Done'}" />
+                          <Border Classes="keycap">
+                            <TextBlock Text="{local:Text 'Enter'}" />
+                          </Border>
+                        </StackPanel>
+                      </local:AnchorPanel>
+                    </Panel>
+                  </StackPanel>
                 </StackPanel>
               </Panel>
             </DataTemplate>
@@ -395,25 +460,27 @@
             <Panel.RenderTransform>
               <Rotate3DTransform AngleX="16" Depth="560" />
             </Panel.RenderTransform>
-            <Button x:Name="EndTurnButton"
-                    Classes="world-medallion cached"
-                    Classes.highlighted="{Binding IsEndTurnHighlighted}"
-                    Command="{Binding EndTurnCommand}">
-              <Panel>
-                <Border Classes="current-player-portrait"
-                        Classes.shown="{Binding CurrentPlayerPortraitKey, Converter={x:Static ObjectConverters.IsNotNull}}"
-                        IsVisible="{Binding CurrentPlayerPortraitKey, Converter={x:Static ObjectConverters.IsNotNull}}">
-                  <Panel>
-                    <local:SpriteVisual SpriteKey="{Binding CurrentPlayerPortraitKey}" />
-                    <Image Source="{x:Static local:MedallionTexture.FaceOverlay}" />
-                  </Panel>
-                </Border>
-                <StackPanel Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center">
-                  <local:EndTurnIconDecorator IsSpinning="{Binding !IsViewPlayerTurn}" />
-                  <local:OutlinedTextBlock Text="{local:Text 'End turn'}" />
-                </StackPanel>
-              </Panel>
-            </Button>
+            <local:HotkeyHint Classes="medallion" Text="{local:Text 'E'}">
+              <Button x:Name="EndTurnButton"
+                      Classes="world-medallion cached"
+                      Classes.highlighted="{Binding IsEndTurnHighlighted}"
+                      Command="{Binding EndTurnCommand}">
+                <Panel>
+                  <Border Classes="current-player-portrait"
+                          Classes.shown="{Binding CurrentPlayerPortraitKey, Converter={x:Static ObjectConverters.IsNotNull}}"
+                          IsVisible="{Binding CurrentPlayerPortraitKey, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Panel>
+                      <local:SpriteVisual SpriteKey="{Binding CurrentPlayerPortraitKey}" />
+                      <Image Source="{x:Static local:MedallionTexture.FaceOverlay}" />
+                    </Panel>
+                  </Border>
+                  <StackPanel Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <local:EndTurnIconDecorator IsSpinning="{Binding !IsViewPlayerTurn}" />
+                    <local:OutlinedTextBlock Text="{local:Text 'End turn'}" />
+                  </StackPanel>
+                </Panel>
+              </Button>
+            </local:HotkeyHint>
           </Panel>
         </local:MedallionCornerDecorator>
         <local:AnchorPanel Classes="world-caption-anchor medallion" IsVisible="{Binding #EndTurnButton.IsPointerOver}">
@@ -425,6 +492,20 @@
             <Border Classes="keycap">
               <TextBlock Text="{local:Text 'Ctrl+Enter'}" />
             </Border>
+          </StackPanel>
+        </local:AnchorPanel>
+        <local:AnchorPanel Classes="world-caption-anchor medallion delayed"
+                           Classes.shown="{Binding !IsViewPlayerTurn}"
+                           IsVisible="{Binding !IsViewPlayerTurn}">
+          <StackPanel Classes="world-caption" IsVisible="{Binding !IsFastForward}">
+            <local:OutlinedTextBlock Classes="world-caption" Text="{local:Text 'Speed up'}" />
+            <Border Classes="keycap">
+              <TextBlock Text="{local:Text 'Space'}" />
+            </Border>
+          </StackPanel>
+          <StackPanel Classes="world-caption" IsVisible="{Binding IsFastForward}">
+            <local:IconVisual Moniker="ChevronsRight" />
+            <local:OutlinedTextBlock Classes="world-caption" Text="{local:Text 'Fast forward'}" />
           </StackPanel>
         </local:AnchorPanel>
       </Panel>

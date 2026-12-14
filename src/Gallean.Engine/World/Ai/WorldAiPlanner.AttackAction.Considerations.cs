@@ -135,6 +135,11 @@ internal sealed partial class WorldAiPlanner
                 return UtilityScore.Flag(estimate.IsWinner);
             }
 
+            public static UtilityScore.Consideration Progress(WorldAiEstimator.BattleEstimate estimate)
+            {
+                return UtilityScore.Flag(estimate.AttackerHitpointsLost > 0 || estimate.DefenderHitpointsLost > 0);
+            }
+
             public static UtilityScore.Consideration TradeExperience(WorldAiEstimator.BattleEstimate estimate)
             {
                 bool isFavorable = estimate.ExperienceLost <= 0 || estimate.ExperienceGained >= estimate.ExperienceLost * ExperienceTradeRatio;
@@ -147,9 +152,18 @@ internal sealed partial class WorldAiPlanner
                 return UtilityScore.Flag(estimate.UnitsLost * UnitsLostDivisor < estimate.UnitCountBefore);
             }
 
-            public static UtilityScore.Consideration LeaderRetained(WorldAiEstimator.BattleEstimate estimate)
+            public static UtilityScore.Consideration LeaderRetained(ActionContext context, BattleInfo battle, WorldAiEstimator.BattleEstimate estimate)
             {
-                return UtilityScore.Flag(estimate.IsLeaderAlive, LeaderLostScore);
+                BattleSideInfo defender = WorldBattleSideInfoCalculator.GetInfo(context.State, battle.DefenderId);
+
+                if (defender.IsNeutral)
+                {
+                    return UtilityScore.Flag(estimate.IsLeaderAlive);
+                }
+                else
+                {
+                    return UtilityScore.Flag(estimate.IsLeaderAlive, LeaderLostScore);
+                }
             }
 
             public static UtilityScore.Consideration ExperienceScore(WorldAiEstimator.BattleEstimate estimate)
@@ -164,7 +178,7 @@ internal sealed partial class WorldAiPlanner
 
             public static UtilityScore.Consideration HitpointsRetained(WorldAiEstimator.BattleEstimate estimate)
             {
-                return UtilityScore.Ratio(estimate.HitpointsAfter, estimate.HitpointsBefore);
+                return UtilityScore.Ratio(estimate.AttackerHitpointsAfter, estimate.AttackerHitpointsBefore);
             }
 
             public static UtilityScore.Consideration UnitsRetained(WorldAiEstimator.BattleEstimate estimate)
@@ -174,7 +188,7 @@ internal sealed partial class WorldAiPlanner
 
             public static UtilityScore.Consideration HitpointsRecoverability(WorldAiEstimator.BattleEstimate estimate)
             {
-                return UtilityScore.Ratio(estimate.HitpointsAfter, estimate.HitpointsBefore, HitpointsRecoveryCurve);
+                return UtilityScore.Ratio(estimate.AttackerHitpointsAfter, estimate.AttackerHitpointsBefore, HitpointsRecoveryCurve);
             }
 
             public static UtilityScore.Consideration UnitsRecoverability(WorldAiEstimator.BattleEstimate estimate)

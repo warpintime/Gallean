@@ -168,7 +168,7 @@ public sealed class ScenarioFileDatabaseLoaderTests
 
         UnitGrid<ScenarioStackTemplateUnit> expectedUnits = new UnitGrid<ScenarioStackTemplateUnit>.Builder()
             .Place(new ScenarioStackTemplateUnit(new UnitDefinitionId("G000UU0099"), 100, 1, [], new ScenarioUnitName(new ScenarioTextId("S200TM0001:NAME_TXT:0"))), GridPosition.FrontCenter, false)
-            .Place(new ScenarioStackTemplateUnit(new UnitDefinitionId("G000UU0078"), 45, 1, [], null), GridPosition.BackBottom, false)
+            .Place(new ScenarioStackTemplateUnit(new UnitDefinitionId("G000UU0078"), 45, 1, [], null), GridPosition.BackTop, false)
             .Build();
 
         Assert.That(scenario.Provider.GetStackTemplate(new ScenarioStackTemplateId("S200TM0001")), Is.EqualTo(
@@ -204,7 +204,7 @@ public sealed class ScenarioFileDatabaseLoaderTests
 
         UnitGrid<ScenarioStackTemplateUnit> expectedUnits = new UnitGrid<ScenarioStackTemplateUnit>.Builder()
             .Place(new ScenarioStackTemplateUnit(new UnitDefinitionId("G000UU0099"), 100, 1, [], new ScenarioUnitName(new ScenarioTextId("S200TM0001:NAME_TXT:0"))), GridPosition.FrontCenter, false)
-            .Place(new ScenarioStackTemplateUnit(new UnitDefinitionId("G000UU0078"), 45, 1, [], null), GridPosition.BackBottom, false)
+            .Place(new ScenarioStackTemplateUnit(new UnitDefinitionId("G000UU0078"), 45, 1, [], null), GridPosition.BackTop, false)
             .Build();
 
         Assert.That(scenario.Provider.GetStackTemplate(new ScenarioStackTemplateId("S200TM0001")), Is.EqualTo(
@@ -240,7 +240,7 @@ public sealed class ScenarioFileDatabaseLoaderTests
 
         UnitGrid<ScenarioStackTemplateUnit> expectedUnits = new UnitGrid<ScenarioStackTemplateUnit>.Builder()
             .Place(new ScenarioStackTemplateUnit(new UnitDefinitionId("G000UU0099"), 100, 1, [], new ScenarioUnitName(new ScenarioTextId("S200TM0001:NAME_TXT:0"))), GridPosition.FrontCenter, false)
-            .Place(new ScenarioStackTemplateUnit(new UnitDefinitionId("G000UU0078"), 45, 1, [], null), GridPosition.BackBottom, false)
+            .Place(new ScenarioStackTemplateUnit(new UnitDefinitionId("G000UU0078"), 45, 1, [], null), GridPosition.BackTop, false)
             .Build();
 
         Assert.That(scenario.Provider.GetStackTemplate(new ScenarioStackTemplateId("S200TM0001")), Is.EqualTo(
@@ -276,7 +276,7 @@ public sealed class ScenarioFileDatabaseLoaderTests
 
         UnitGrid<ScenarioStackTemplateUnit> expectedUnits = new UnitGrid<ScenarioStackTemplateUnit>.Builder()
             .Place(new ScenarioStackTemplateUnit(new UnitDefinitionId("G000UU0099"), 100, 1, [], new ScenarioUnitName(new ScenarioTextId("S200TM0001:NAME_TXT:0"))), GridPosition.FrontCenter, false)
-            .Place(new ScenarioStackTemplateUnit(new UnitDefinitionId("G000UU0078"), 45, 1, [], null), GridPosition.BackBottom, false)
+            .Place(new ScenarioStackTemplateUnit(new UnitDefinitionId("G000UU0078"), 45, 1, [], null), GridPosition.BackTop, false)
             .Build();
 
         Assert.That(scenario.Provider.GetStackTemplate(new ScenarioStackTemplateId("S200TM0001")), Is.EqualTo(
@@ -351,6 +351,26 @@ public sealed class ScenarioFileDatabaseLoaderTests
             "S200KC0001 Undead G000UU0096 level 10 hp 285 xp 0 upgrades 0",
             "S200KC0005 Dwarf G000UU0047 level 2 hp 150 xp 40 upgrades 1",
             "S200KC0006 Undead G000UU0097 level 1 hp 90 xp 0 upgrades 0"
+        ]));
+    }
+
+    [Test]
+    public void LoadLandmarksTest()
+    {
+        using FileStream stream = File.OpenRead(TestScenarios.GreywaterCrossingPath);
+
+        ScenarioFile file = ScenarioFileLoader.Load(stream, TestScenarios.Encoding, new Db.ScenarioId("S200SC0000"));
+
+        GlobalDatabase globalDb = GlobalDatabaseLoader.Load(RiseOfTheElves.GlobalDatabasePath);
+        CampaignDatabase campaignDb = CampaignDatabaseLoader.Load(RiseOfTheElves.CampaignDatabasePath);
+        ScenarioDatabase scenarioDb = ScenarioFileDatabaseLoader.Load([file.Tables]);
+        IGameDefinitionProvider definitions = new GameDefinitionProvider(globalDb);
+        WorldState state = ScenarioLoader.Load(globalDb, scenarioDb, campaignDb, new ScenarioId("S200SC0000"), definitions, new GlobalVariables()).State;
+
+        Assert.That(state.Landmarks.Values, Is.EqualTo([
+            new WorldLandmark(new WorldLandmarkId("S200MM0000"), new WorldLandmarkDefinitionId("G000MG0004"), new WorldFootprint(new WorldPosition(24, 14), 1, 1), new ScenarioTextId("S200MM0000:DESC_TXT:0")),
+            new WorldLandmark(new WorldLandmarkId("S200MM0001"), new WorldLandmarkDefinitionId("G000MG0008"), new WorldFootprint(new WorldPosition(28, 4), 3, 3), new ScenarioTextId("S200MM0001:DESC_TXT:0")),
+            new WorldLandmark(new WorldLandmarkId("S200MM0002"), new WorldLandmarkDefinitionId("G000MG0046"), new WorldFootprint(new WorldPosition(12, 22), 2, 2), NameTextId: null)
         ]));
     }
 }

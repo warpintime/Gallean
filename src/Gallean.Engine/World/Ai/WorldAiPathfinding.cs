@@ -4,16 +4,32 @@ namespace Gallean.Engine;
 
 internal sealed partial class WorldAiPathfinding(IEngineContext context)
 {
-    public WorldPathMap? GetPathMap(WorldState state, WorldStack stack)
+    public WorldPathMap? GetPathMap(WorldState state, WorldStack stack, bool avoidBattles)
     {
         WorldPlan plan = WorldPlan.For(state);
         WorldPlayer player = state.Players[stack.OwnerId];
         ImmutableBitmap? fogOfWar = stack.Order.Accept(WorldAiFogOfWarVisitor.Instance, player);
+        WorldMovementCalculator.MovementProfile profile = GetMovementProfile(stack);
+        ImmutableBitmap? interceptingCells;
 
-        return plan.GetPathMap(stack.Position, fogOfWar, GetMovementProfile(stack));
+        if (avoidBattles)
+        {
+            interceptingCells = plan.GetInterceptingCells(stack, profile, context.Definitions);
+        }
+        else
+        {
+            interceptingCells = null;
+        }
+
+        return plan.GetPathMap(stack.Position, fogOfWar, profile, interceptingCells);
     }
 
-    public WorldPosition? FindMoveTowardCell(WorldState state, WorldStack stack, WorldPathMap pathMap, WorldPosition target)
+    public WorldPosition? FindMoveTowardCell(
+        WorldState state,
+        WorldStack stack,
+        WorldPathMap pathMap,
+        WorldPosition target,
+        bool avoidBattles)
     {
         WorldMovementLimit movementLimit = new(
             stack.MovementPoints,
@@ -29,12 +45,12 @@ internal sealed partial class WorldAiPathfinding(IEngineContext context)
         {
             WorldPosition candidate = path.Positions[count - 1];
 
-            WorldCommandResult commandResult = new WorldAiMoveStackCommand(stack.Id, candidate).Execute(state, context);
+            WorldCommandResult commandResult = new WorldAiMoveStackCommand(stack.Id, candidate, avoidBattles).Execute(state, context);
             if (!commandResult.Failed)
             {
                 PathTraversalCalculator.TraversalInfo traversal = GetTraversalInfo(state, stack, path.Truncate(count));
 
-                if (traversal.Encounter is not PathTraversalCalculator.Encounter.Battle)
+                if (CanEndMove(traversal.Encounter, target))
                 {
                     return candidate;
                 }
@@ -46,24 +62,43 @@ internal sealed partial class WorldAiPathfinding(IEngineContext context)
 
     public PathTraversalCalculator.TraversalInfo GetTraversalInfo(WorldState state, WorldStack stack, WorldPath path)
     {
-        return PathTraversalCalculator.Calculate(state, stack, path, GetMovementProfile(stack), context.Definitions);
+        return PathTraversalCalculator.Calculate(state, stack, path, GetMovementProfile(stack), context);
     }
 
-    public IReadOnlyList<TargetPath> GetTargetPaths(WorldState state, WorldPathMap pathMap, IEnumerable<WorldAiTarget> targets)
+    public IReadOnlyList<TargetPath> GetTargetPaths(
+        WorldState state,
+        WorldStack stack,
+        WorldPathMap pathMap,
+        IEnumerable<WorldAiTarget> targets)
     {
+        StackStats stackStats = context.UnitStats.GetWorldStackStats(stack);
+        WorldMovementLimit movementLimit = new(stack.MovementPoints, stackStats.MaxMovementPoints, TurnLimit: int.MaxValue);
         List<TargetPath> result = [];
 
         foreach (WorldAiTarget target in targets)
         {
             WorldPosition? position = target.Accept(WorldAiTargetPositionVisitor.Instance, state);
 
-            if (position is not null && pathMap.TryGetPath(position.Value, WorldMovementLimit.Unlimited, out WorldPath? path))
+            if (position is not null && pathMap.TryGetPath(position.Value, movementLimit, out WorldPath? path))
             {
                 result.Add(new TargetPath(target, position.Value, path));
             }
         }
 
         return result;
+    }
+
+    private static bool CanEndMove(PathTraversalCalculator.Encounter? encounter, WorldPosition target)
+    {
+        return encounter switch
+        {
+            null => true,
+            PathTraversalCalculator.Encounter.Bag => true,
+            PathTraversalCalculator.Encounter.Thief => encounter.Position == target,
+            PathTraversalCalculator.Encounter.Site => true,
+            PathTraversalCalculator.Encounter.Rod => true,
+            PathTraversalCalculator.Encounter.Battle => false
+        };
     }
 
     private WorldMovementCalculator.MovementProfile GetMovementProfile(WorldStack stack)

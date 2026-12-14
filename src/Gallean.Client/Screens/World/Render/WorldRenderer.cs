@@ -16,7 +16,8 @@ internal sealed partial class WorldRenderer
     private const double CursorRuneOpacity = 0.8;
     private const double CursorGhostOpacity = 0.3;
     private const double StackGhostOpacity = 0.5;
-    private const float HighlightGlowRadius = 12.0f;
+    private const float HighlightGlowRadius = 9.0f;
+    private const float HighlightGlowZoom = 2.0f / 3.0f;
     private const double BattleTransitionZoom = 4.5;
     private const double BattleTransitionFocalLength = 1.2;
     private const double BattleTransitionCentering = 0.6;
@@ -142,6 +143,7 @@ internal sealed partial class WorldRenderer
 
         DrawBackdrop(canvas, content, visible);
         DrawTerrain(canvas, content, frameIndex, loopTime, terrainExpansionTime, visible);
+        DrawMapGrid(canvas, content);
         DrawReach(canvas, content);
 
         foreach (ObjectiveMarker marker in state.ObjectiveMarkers)
@@ -161,6 +163,7 @@ internal sealed partial class WorldRenderer
 
         DrawClouds(canvas, content, state, assets, frameIndex, loopTime, visible);
         DrawFog(canvas, content);
+        DrawFogReach(canvas, content);
 
         if (state.SelectedPath is not null)
         {
@@ -445,20 +448,41 @@ internal sealed partial class WorldRenderer
 
     private static void DrawHighlights(SKCanvas canvas, WorldRenderContent content, IAssetProvider assets, int frameIndex, Rect visible)
     {
+        Dictionary<Color, List<HighlightLayer>> groups = [];
+
         foreach (HighlightLayer highlight in content.Highlights)
         {
-            Rect bounds = highlight.Bounds.Inflate(HighlightGlowRadius);
-
-            if (visible.Intersects(bounds))
+            if (visible.Intersects(highlight.Bounds.Inflate(HighlightGlowRadius)))
             {
-                DrawHighlight(canvas, content.HighlightShaderProgram, highlight.Color, bounds, (bodyCanvas, paint) =>
+                if (!groups.TryGetValue(highlight.Color, out List<HighlightLayer>? highlights))
+                {
+                    highlights = [];
+                    groups[highlight.Color] = highlights;
+                }
+
+                highlights.Add(highlight);
+            }
+        }
+
+        foreach ((Color color, List<HighlightLayer> highlights) in groups)
+        {
+            List<Rect> bounds = [];
+
+            foreach (HighlightLayer highlight in highlights)
+            {
+                bounds.Add(highlight.Bounds.Inflate(HighlightGlowRadius));
+            }
+
+            DrawHighlight(canvas, content.HighlightShaderProgram, color, bounds, (bodyCanvas, paint) =>
+            {
+                foreach (HighlightLayer highlight in highlights)
                 {
                     foreach (DirectSprite sprite in highlight.Sprites)
                     {
                         WorldDirectSpriteRenderer.Draw(bodyCanvas, paint, assets, sprite, frameIndex);
                     }
-                });
-            }
+                }
+            });
         }
     }
 
@@ -466,40 +490,95 @@ internal sealed partial class WorldRenderer
         SKCanvas canvas,
         WorldHighlightShaderProgram program,
         Color color,
-        Rect bounds,
+        IReadOnlyList<Rect> bounds,
         Action<SKCanvas, SKPaint> drawBodyFunc)
     {
-        SKRect area = bounds.ToSKRect();
-        SKMatrix transform = SKMatrix.CreateTranslation(area.Left, area.Top);
+        using SKRegion region = new();
 
-        using SKPicture body = RecordBody(area, drawBodyFunc);
-        using SKShader bodyShader = body.ToShader(SKShaderTileMode.Decal, SKShaderTileMode.Decal, SKFilterMode.Linear, transform, area);
-        using SKShader shader = BuildHighlightShader(program, bodyShader, color);
+        foreach (Rect rect in bounds)
+        {
+            region.Op(SKRectI.Ceiling(rect.ToSKRect(), outwards: true), SKRegionOperation.Union);
+        }
+
+        SKRect area = region.Bounds;
+        float zoom = canvas.TotalMatrix.ScaleX;
+
+        using SKImage body = RenderBody(canvas.Context, area, zoom, drawBodyFunc);
+        using SKImage bodyBlur = BlurBody(canvas.Context, body, zoom);
+        using SKShader bodyShader = BuildBodyShader(body, area, zoom);
+        using SKShader bodyBlurShader = BuildBodyShader(bodyBlur, area, HighlightGlowZoom);
+        using SKShader shader = BuildHighlightShader(program, bodyShader, bodyBlurShader, color, zoom);
         using SKPaint paint = new() { Shader = shader };
 
-        canvas.DrawRect(area, paint);
+        canvas.DrawRegion(region, paint);
     }
 
-    private static SKPicture RecordBody(SKRect area, Action<SKCanvas, SKPaint> drawBodyFunc)
+    private static SKImage RenderBody(GRRecordingContext? context, SKRect area, float zoom, Action<SKCanvas, SKPaint> drawBodyFunc)
     {
-        using SKPictureRecorder recorder = new();
+        int width = Math.Max((int)Math.Ceiling(area.Width * zoom), 1);
+        int height = Math.Max((int)Math.Ceiling(area.Height * zoom), 1);
+        SKImageInfo info = new(width, height, SKImageInfo.PlatformColorType, SKAlphaType.Premul);
+
+        using SKSurface surface = context is not null ? SKSurface.Create(context, true, info) : SKSurface.Create(info);
         using SKPaint paint = SkiaHelpers.MakeImagePaint();
 
-        SKCanvas canvas = recorder.BeginRecording(area);
+        SKCanvas canvas = surface.Canvas;
+        canvas.Clear(SKColors.Transparent);
+        canvas.Scale(zoom);
+        canvas.Translate(-area.Left, -area.Top);
         drawBodyFunc(canvas, paint);
 
-        return recorder.EndRecording();
+        return surface.Snapshot();
     }
 
-    private static SKShader BuildHighlightShader(WorldHighlightShaderProgram program, SKShader body, Color color)
+    private static SKImage BlurBody(GRRecordingContext? context, SKImage body, float zoom)
+    {
+        float scale = HighlightGlowZoom / zoom;
+        float blur = HighlightGlowRadius * HighlightGlowZoom / 3.0f;
+        SKRect destination = SKRect.Create(body.Width * scale, body.Height * scale);
+        int width = (int)Math.Ceiling(destination.Width);
+        int height = (int)Math.Ceiling(destination.Height);
+        SKImageInfo info = new(width, height, SKImageInfo.PlatformColorType, SKAlphaType.Premul);
+
+        using SKSurface surface = context is not null ? SKSurface.Create(context, true, info) : SKSurface.Create(info);
+        using SKImageFilter blurFilter = SKImageFilter.CreateBlur(blur, blur);
+        using SKPaint blurPaint = new() { ImageFilter = blurFilter };
+
+        SKCanvas canvas = surface.Canvas;
+        canvas.Clear(SKColors.Transparent);
+        canvas.DrawImage(body, destination, RenderSamplingOptions.Linear, blurPaint);
+
+        return surface.Snapshot();
+    }
+
+    private static SKShader BuildBodyShader(SKImage body, SKRect area, float zoom)
+    {
+        SKMatrix transform = SKMatrix.CreateScaleTranslation(1.0f / zoom, 1.0f / zoom, area.Left, area.Top);
+
+        return body.ToShader(SKShaderTileMode.Decal, SKShaderTileMode.Decal, RenderSamplingOptions.Linear, transform);
+    }
+
+    private static SKShader BuildHighlightShader(WorldHighlightShaderProgram program, SKShader body, SKShader bodyBlur, Color color, float zoom)
     {
         using WorldHighlightShaderProgram.Editor editor = program.Edit();
 
         editor.SetBody(body);
+        editor.SetBodyBlur(bodyBlur);
         editor.SetColor(color.ToSKColorF());
-        editor.SetGlowRadius(HighlightGlowRadius);
+        editor.SetPixelWidth(1.0f / zoom);
 
         return editor.Build();
+    }
+
+    private static void DrawMapGrid(SKCanvas canvas, WorldRenderContent content)
+    {
+        foreach (MapGridLayer layer in content.MapGrid)
+        {
+            using SKPaint paint = SkiaHelpers.MakeImagePaint();
+            paint.Shader = layer.Shader;
+
+            canvas.DrawVertices(layer.Mesh, SKBlendMode.Modulate, paint);
+        }
     }
 
     private static void DrawReach(SKCanvas canvas, WorldRenderContent content)
@@ -510,6 +589,29 @@ internal sealed partial class WorldRenderer
             using SKShader shader = BuildReachShader(content.ReachShaderProgram, content.Reach, canvas.TotalMatrix.ScaleX);
             using SKPaint edgePaint = SkiaHelpers.MakeImagePaint();
             edgePaint.Shader = shader;
+
+            if (content.Reach.InteriorMesh is not null)
+            {
+                canvas.DrawVertices(content.Reach.InteriorMesh, SKBlendMode.Modulate, fillPaint);
+            }
+
+            canvas.DrawVertices(content.Reach.EdgeMesh, SKBlendMode.Modulate, edgePaint);
+        }
+    }
+
+    private static void DrawFogReach(SKCanvas canvas, WorldRenderContent content)
+    {
+        if (content.Reach is not null && content.Fog is not null)
+        {
+            using SKShader fill = SKShader.CreateColor(Theme.World.Reach.FillColor.ToSKColor());
+            using SKShader fillOnFog = SKShader.CreateBlend(SKBlendMode.SrcIn, content.Fog.Shader, fill);
+            using SKPaint fillPaint = SkiaHelpers.MakeImagePaint();
+            fillPaint.Shader = fillOnFog;
+
+            using SKShader edge = BuildReachShader(content.ReachShaderProgram, content.Reach, canvas.TotalMatrix.ScaleX);
+            using SKShader edgeOnFog = SKShader.CreateBlend(SKBlendMode.SrcIn, content.Fog.Shader, edge);
+            using SKPaint edgePaint = SkiaHelpers.MakeImagePaint();
+            edgePaint.Shader = edgeOnFog;
 
             if (content.Reach.InteriorMesh is not null)
             {

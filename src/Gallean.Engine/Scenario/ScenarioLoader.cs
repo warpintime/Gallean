@@ -40,7 +40,7 @@ public static class ScenarioLoader
                     info.MapSize,
                     info.QuantityCities,
                     MapDifficulty(info.DifficultyGame),
-                    LoadPlayableRaces(globalDb, info)));
+                    LoadPlayableRaces(globalDb, info, scenarioDb.ScenarioPlayersByScenario[info.ScenarioId])));
             }
 
             result.Add(new ScenarioCampaign(
@@ -114,7 +114,7 @@ public static class ScenarioLoader
         IReadOnlyDictionary<Db.Id, Db.ScenarioLocation> locations =
             scenarioDb.ScenarioLocationsByScenario[scenarioId].ToDictionary(location => location.LocationId);
         WorldMap worldMap =
-            LoadMap(scenarioDb, scenarioId, scenarioInfo, definitions);
+            LoadMap(scenarioDb, scenarioId, scenarioInfo);
         ImmutableSortedDictionary<WorldPlayerId, WorldPlayer> players =
             LoadPlayers(globalDb, scenarioDb, campaignDb, scenarioId, scenarioInfo, playerIds, globals, difficulty, configuration);
         WorldTurnInfo turnInfo =
@@ -1144,7 +1144,7 @@ public static class ScenarioLoader
                 MapVariableRange(condition.MiscInt4, condition.MiscInt5, condition.MiscInt6));
         }
 
-        ScenarioVariableRange MapVariableRange(int? variableValue, int? minimum, int? maximum)
+        ScenarioVariableRange MapVariableRange(int? variableValue, int? min, int? max)
         {
             ScenarioVariableId variable = new(RequireInt(variableValue, condition));
 
@@ -1155,8 +1155,8 @@ public static class ScenarioLoader
 
             return new ScenarioVariableRange(
                 variable,
-                RequireInt(minimum, condition),
-                RequireInt(maximum, condition));
+                RequireInt(min, condition),
+                RequireInt(max, condition));
         }
 
         ScenarioStackReference RequireStackReference()
@@ -1288,8 +1288,7 @@ public static class ScenarioLoader
     private static WorldMap LoadMap(
         ScenarioDatabase scenarioDb,
         Db.ScenarioId scenarioId,
-        Db.ScenarioInfo scenarioInfo,
-        IGameDefinitionProvider definitions)
+        Db.ScenarioInfo scenarioInfo)
     {
         int mapSize = scenarioInfo.MapSize;
 
@@ -1306,13 +1305,6 @@ public static class ScenarioLoader
 
             cells[i] = new WorldMapCell(cellTerrain, cellFeature, new WorldObjectVariant(tileInfo.ImageVariant));
         }
-
-        ApplyMapElements(
-            cells,
-            mapSize,
-            scenarioDb.ScenarioMapElementsByScenario[scenarioId],
-            GetScenarioObjects(scenarioDb.ScenarioLandmarksByScenarioAndLandmarkId, scenarioId),
-            definitions);
 
         foreach (Db.ScenarioRoad road in scenarioDb.ScenarioRoadsByScenario[scenarioId])
         {
@@ -1365,34 +1357,6 @@ public static class ScenarioLoader
             6 => WorldMapTerrain.Elf,
             _ => throw new InvalidDataException($"Unexpected terrain '{terrainId}'.")
         };
-    }
-
-    private static void ApplyMapElements(
-        WorldMapCell[] cells,
-        int mapSize,
-        IEnumerable<Db.ScenarioMapElement> mapElements,
-        IReadOnlyDictionary<Db.Id, Db.ScenarioLandmark> scenarioLandmarks,
-        IGameDefinitionProvider definitions)
-    {
-        foreach (Db.ScenarioMapElement mapElement in mapElements)
-        {
-            if (scenarioLandmarks.TryGetValue(mapElement.ElementId, out Db.ScenarioLandmark? scenarioLandmark))
-            {
-                WorldLandmarkDefinition landmark = definitions.GetLandmark(new WorldLandmarkDefinitionId(scenarioLandmark.TypeId));
-
-                if (landmark.Mountain)
-                {
-                    WorldPosition position = new(mapElement.PositionX, mapElement.PositionY);
-                    if (position.X < 0 || position.X >= mapSize || position.Y < 0 || position.Y >= mapSize)
-                    {
-                        continue;
-                    }
-
-                    int cellIndex = position.Y * mapSize + position.X;
-                    cells[cellIndex] = cells[cellIndex] with { Feature = WorldMapFeature.Mountain };
-                }
-            }
-        }
     }
 
     private static void ApplyScenarioMountains(
@@ -1624,7 +1588,7 @@ public static class ScenarioLoader
         IReadOnlyList<Db.ScenarioPlayer> players,
         WorldRace race)
     {
-        IReadOnlyList<ScenarioRace> playableRaces = LoadPlayableRaces(globalDb, scenarioInfo);
+        IReadOnlyList<ScenarioRace> playableRaces = LoadPlayableRaces(globalDb, scenarioInfo, players);
 
         if (!ContainsRace(playableRaces, race))
         {
@@ -1657,7 +1621,10 @@ public static class ScenarioLoader
         return false;
     }
 
-    private static IReadOnlyList<ScenarioRace> LoadPlayableRaces(IGlobalDatabaseIndex globalDb, Db.ScenarioInfo scenarioInfo)
+    private static IReadOnlyList<ScenarioRace> LoadPlayableRaces(
+        IGlobalDatabaseIndex globalDb,
+        Db.ScenarioInfo scenarioInfo,
+        IEnumerable<Db.ScenarioPlayer> players)
     {
         int[] playerRaces =
         [
@@ -1683,8 +1650,9 @@ public static class ScenarioLoader
             if (playerRace != PlayerRaceUnset)
             {
                 Db.Race race = FindRaceByType(globalDb, (Db.RaceType)playerRace);
+                bool isAlwaysAi = players.Any(player => player.RaceId == race.RaceId && player.AlwaysAi is true);
 
-                if (race.Playable)
+                if (race.Playable && !isAlwaysAi)
                 {
                     result.Add(new ScenarioRace(MapRace(race.RaceType), new GlobalTextId(race.NameText)));
                 }
@@ -2046,8 +2014,7 @@ public static class ScenarioLoader
 
         foreach (Db.ScenarioStackTemplate template in scenarioDb.ScenarioStackTemplatesByScenario[scenarioId])
         {
-            UnitName? leaderName = LoadUnitName(templateNames, template.Id);
-            UnitGrid<ScenarioStackTemplateUnit> units = LoadStackTemplateUnits(template, templateModifiers[template.Id], leaderName, definitions, globals);
+            UnitGrid<ScenarioStackTemplateUnit> units = LoadStackTemplateUnits(template, templateModifiers[template.Id], templateNames, definitions, globals);
 
             WorldStackDirection? direction = null;
             if (template.UseFacing)
@@ -2071,7 +2038,7 @@ public static class ScenarioLoader
     private static UnitGrid<ScenarioStackTemplateUnit> LoadStackTemplateUnits(
         Db.ScenarioStackTemplate template,
         IEnumerable<Db.ScenarioStackTemplateModifier> templateModifiers,
-        UnitName? leaderName,
+        ILookup<Db.Id, Db.TextScenario> templateNames,
         IGameDefinitionProvider definitions,
         GlobalVariables globals)
     {
@@ -2091,7 +2058,7 @@ public static class ScenarioLoader
             {
                 UnitDefinitionId definitionId = new(unitId);
                 UnitDefinition definition = definitions.GetUnit(definitionId);
-                GridPosition gridPosition = new(position % 2, position / 2);
+                GridPosition gridPosition = GridPositionDecoder.Decode(position);
 
                 if (definition.IsLarge && gridPosition.IsBackLine)
                 {
@@ -2102,7 +2069,7 @@ public static class ScenarioLoader
                     ImmutableArray<UnitModifier> modifiers = LoadStackTemplateUnitModifiers(modifiersByPosition[position], definitions);
                     int level = unitLevels[unitIndex];
                     int hitpoints = UnitStatsCalculator.GetStats(definition, level, modifiers, definitions, globals).MaxHitpoints;
-                    UnitName? name = unitIndex == leaderIndex ? leaderName : null;
+                    UnitName? name = unitIndex == leaderIndex ? LoadUnitName(templateNames, template.Id, definition) : null;
                     ScenarioStackTemplateUnit templateUnit = new(definitionId, hitpoints, level, modifiers, name);
 
                     builder.Place(templateUnit, gridPosition, definition.IsLarge);
@@ -2199,6 +2166,8 @@ public static class ScenarioLoader
 
         IReadOnlyDictionary<Db.Id, Db.ScenarioLandmark> landmarks =
             GetScenarioObjects(scenarioDb.ScenarioLandmarksByScenarioAndLandmarkId, scenarioId);
+        ILookup<Db.Id, Db.TextScenario> landmarkNames =
+            GetScenarioTextsLookup(scenarioDb, scenarioId, Db.TextScenario.DescriptionTextId);
 
         foreach (Db.ScenarioLandmark landmark in landmarks.Values)
         {
@@ -2210,12 +2179,26 @@ public static class ScenarioLoader
             WorldLandmark worldLandmark = new(
                 landmarkId,
                 definitionId,
-                new WorldFootprint(landmarkPosition, definition.Width, definition.Height));
+                new WorldFootprint(landmarkPosition, definition.Width, definition.Height),
+                LoadLandmarkName(landmarkNames, landmark.LandmarkId));
 
             result.Add(landmarkId, worldLandmark);
         }
 
         return result.ToImmutable();
+    }
+
+    private static ScenarioTextId? LoadLandmarkName(ILookup<Db.Id, Db.TextScenario> landmarkNames, Db.Id landmarkId)
+    {
+        foreach (Db.TextScenario text in landmarkNames[landmarkId])
+        {
+            if (text.Text is not null && !IsEmptyText(text.Text))
+            {
+                return ScenarioTextId.MakeInternal(text.IdObject, text.IdString, text.SeqNum);
+            }
+        }
+
+        return null;
     }
 
     private static ImmutableSortedDictionary<WorldMountainId, WorldMountain> LoadMountains(
@@ -2618,7 +2601,7 @@ public static class ScenarioLoader
             scenarioUnit.Xp,
             scenarioUnit.Level,
             LoadUnitModifiers(unitId.Value, scenarioUnitModifiers, definitions),
-            LoadUnitName(unitNamesByUnit, unitId.Value),
+            LoadUnitName(unitNamesByUnit, unitId.Value, definition),
             IsTypeLocked: false);
 
         if (position < 0 || position > 5)
@@ -2626,19 +2609,22 @@ public static class ScenarioLoader
             return false;
         }
 
-        GridPosition gridPosition = new(position % 2, position / 2);
+        GridPosition gridPosition = GridPositionDecoder.Decode(position);
         gridBuilder.Place(worldUnit, gridPosition, definition.IsLarge);
 
         return true;
     }
 
-    private static UnitName? LoadUnitName(ILookup<Db.Id, Db.TextScenario> unitNamesByUnit, Db.Id unitId)
+    private static UnitName? LoadUnitName(ILookup<Db.Id, Db.TextScenario> unitNamesByUnit, Db.Id unitId, UnitDefinition definition)
     {
-        foreach (Db.TextScenario text in unitNamesByUnit[unitId])
+        if (definition.Category is UnitCategory.Leader or UnitCategory.NeutralLeader)
         {
-            if (!string.IsNullOrEmpty(text.Text))
+            foreach (Db.TextScenario text in unitNamesByUnit[unitId])
             {
-                return new ScenarioUnitName(ScenarioTextId.MakeInternal(text.IdObject, text.IdString, text.SeqNum));
+                if (!string.IsNullOrEmpty(text.Text))
+                {
+                    return new ScenarioUnitName(ScenarioTextId.MakeInternal(text.IdObject, text.IdString, text.SeqNum));
+                }
             }
         }
 

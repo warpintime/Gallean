@@ -243,8 +243,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 10),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 10),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackRelocatedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(1, 0), WorldStackDirection.SouthEast),
@@ -325,7 +325,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, gate.Position),
+            new WorldMoveStackCommand(stack.Id, gate.Position, AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(1, 0), WorldStackDirection.SouthEast, 8, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(1, 0), WorldStackDirection.SouthEast, 8, [], null),
@@ -622,8 +622,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 10),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 10),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(moveEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackRelocatedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(1, 0), WorldStackDirection.SouthEast),
@@ -694,8 +694,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 10),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 10),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackRelocatedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(2, 0), WorldStackDirection.SouthEast),
@@ -761,8 +761,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 10),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 10),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackRelocatedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(1, 0), WorldStackDirection.SouthEast),
@@ -841,7 +841,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(2, 0)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(2, 0), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(1, 0), WorldStackDirection.SouthEast, 8, [new WorldPosition(2, 0)], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(1, 0), WorldStackDirection.SouthEast, 8, [new WorldPosition(2, 0)], null),
@@ -924,8 +924,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 10),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 10),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldScenarioEventTriggeredEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id))
@@ -996,7 +996,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
@@ -1097,7 +1097,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
@@ -1169,8 +1169,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(ambush.Id, 6),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(ambush.Id, 6),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldScenarioEventTriggeredEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id))
@@ -1183,23 +1183,30 @@ public sealed class WorldEngineScenarioEventEffectTests
         WorldMap map = TestHelpers.SimpleMap(3, 3);
 
         WorldPlayer player = TestHelpers.SimplePlayer(new WorldPlayerId(1), WorldRace.Human, map);
+        WorldSubrace subrace = new(new WorldSubraceId("human"), player.Id, WorldSubraceType.Human, new WorldObjectVariant(1));
         UnitDefinition leader = TestHelpers.SimpleLeaderDefinition(
             TestHelpers.SimpleUnitDefinition("leader", maxHitpoints: 100, initiative: 50, damage: 10),
             movementPoints: 6, leadership: 6);
 
         WorldStack stack = TestHelpers.SimpleStack(
-            new WorldStackId("Stack1"),
-            player.Id,
-            new WorldPosition(0, 0),
-            TestHelpers.SingleUnitGrid(new WorldUnitId("leader"), leader),
-            movementPoints: 6);
+                new WorldStackId("Stack1"),
+                player.Id,
+                new WorldPosition(0, 0),
+                TestHelpers.SingleUnitGrid(new WorldUnitId("leader"), leader),
+                movementPoints: 6) with
+            {
+                SubraceId = subrace.Id
+            };
 
         WorldStack escort = TestHelpers.SimpleStack(
-            new WorldStackId("Escort"),
-            player.Id,
-            new WorldPosition(1, 1),
-            TestHelpers.SingleUnitGrid(new WorldUnitId("leader2"), leader),
-            movementPoints: 6);
+                new WorldStackId("Escort"),
+                player.Id,
+                new WorldPosition(1, 1),
+                TestHelpers.SingleUnitGrid(new WorldUnitId("leader2"), leader),
+                movementPoints: 6) with
+            {
+                SubraceId = subrace.Id
+            };
 
         ScenarioLocationDefinition zone = new(new ScenarioLocationId("Zone1"), new ScenarioTextId("Meeting"), new WorldPosition(0, 1), 0);
 
@@ -1219,6 +1226,7 @@ public sealed class WorldEngineScenarioEventEffectTests
             .WithDefinition(leader)
             .WithDefinition(TestHelpers.SimpleLord(player.LordId, player.Race, LordCategory.Warrior))
             .WithPlayer(player)
+            .WithSubrace(subrace)
             .WithStack(stack)
             .WithStack(escort)
             .WithScenarioLocation(zone)
@@ -1228,7 +1236,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
@@ -1316,7 +1324,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(1, 0)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(1, 0), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(1, 0), WorldStackDirection.SouthEast, 4, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(1, 0), WorldStackDirection.SouthEast, 4, [], null),
@@ -1400,7 +1408,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(1, 2)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(1, 2), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(1, 1), new WorldPosition(1, 2), WorldStackDirection.SouthWest, 4, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(1, 1), new WorldPosition(1, 2), WorldStackDirection.SouthWest, 4, [], null),
@@ -1500,7 +1508,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
@@ -1749,8 +1757,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(blocker.Id, 6),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(blocker.Id, 6),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackCreatedEvent(created, WorldResourceSet.Empty),
@@ -1837,8 +1845,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(blocker.Id, 6),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(blocker.Id, 6),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackCreatedEvent(created, WorldResourceSet.Empty),
@@ -1971,8 +1979,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackRemovedEvent(stack.Id),
@@ -2139,9 +2147,9 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
+            new WorldTurnStartedEvent(player.Id),
             new WorldStackMovementRestoredEvent(first.Id, 6),
             new WorldStackMovementRestoredEvent(second.Id, 6),
-            new WorldTurnStartedEvent(player.Id),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackRemovedEvent(first.Id),
@@ -2205,6 +2213,7 @@ public sealed class WorldEngineScenarioEventEffectTests
             new WorldTurnStartedEvent(player.Id),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
+            new WorldScenarioUnfogEvent(zone.Id, player.Id, Reveal: true),
             new WorldFogRevealedEvent(player.Id, [
                 new WorldPosition(0, 0),
                 new WorldPosition(1, 0),
@@ -2271,6 +2280,7 @@ public sealed class WorldEngineScenarioEventEffectTests
             new WorldTurnStartedEvent(player.Id),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
+            new WorldScenarioUnfogEvent(zone.Id, player.Id, Reveal: true),
             new WorldFogRevealedEvent(player.Id, [new WorldPosition(2, 2)]),
             new WorldScenarioEventTriggeredEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id))
         ]);
@@ -2326,6 +2336,7 @@ public sealed class WorldEngineScenarioEventEffectTests
             new WorldTurnStartedEvent(player.Id),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
+            new WorldScenarioUnfogEvent(zone.Id, player.Id, Reveal: true),
             new WorldFogRevealedEvent(player.Id, [
                 new WorldPosition(0, 0),
                 new WorldPosition(1, 0),
@@ -2416,6 +2427,7 @@ public sealed class WorldEngineScenarioEventEffectTests
             new WorldTurnStartedEvent(triggerer.Id),
             new WorldTurnResourcesGeneratedEvent(triggerer.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, triggerer.Id, new ScenarioEventTurnStartedTrigger(triggerer.Id)),
+            new WorldScenarioUnfogEvent(zone.Id, ally.Id, Reveal: true),
             new WorldFogRevealedEvent(ally.Id, [new WorldPosition(1, 1)]),
             new WorldScenarioEventTriggeredEvent(scenarioEvent.Id, triggerer.Id, new ScenarioEventTurnStartedTrigger(triggerer.Id))
         ]);
@@ -2465,6 +2477,286 @@ public sealed class WorldEngineScenarioEventEffectTests
             new WorldTurnStartedEvent(player.Id),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
+            new WorldScenarioUnfogEvent(zone.Id, player.Id, Reveal: true),
+            new WorldScenarioEventTriggeredEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id))
+        ]);
+    }
+
+    [Test]
+    public void FogEffectTest()
+    {
+        WorldMap map = TestHelpers.SimpleMap(5, 3);
+
+        UnitDefinition leaderDefinition = TestHelpers.SimpleLeaderDefinition(
+            TestHelpers.SimpleUnitDefinition("leader", maxHitpoints: 100, initiative: 50, damage: 10),
+            movementPoints: 3,
+            leadership: 1);
+
+        WorldPlayer player = TestHelpers.SimplePlayer(new WorldPlayerId(1), WorldRace.Human, map);
+
+        WorldStack stack = TestHelpers.SimpleStack(
+            new WorldStackId("Stack1"),
+            player.Id,
+            new WorldPosition(1, 1),
+            new UnitGrid<WorldUnit>.Builder()
+                .Place(TestHelpers.SimpleUnit(new WorldUnitId("leader"), leaderDefinition), GridPosition.FrontBottom, false)
+                .Build(),
+            movementPoints: 3);
+
+        ScenarioLocationDefinition zone = new(new ScenarioLocationId("Zone1"), new ScenarioTextId("Watchtower"), new WorldPosition(3, 1), 1);
+
+        ScenarioEventDefinition scenarioEvent = new(
+            new ScenarioEventId("Event1"),
+            [WorldRace.Human],
+            [WorldRace.Human],
+            [new ScenarioEventFrequencyCondition(1)],
+            [new ScenarioEventUnfogEffect(zone.Id, Reveal: false, Radius: null, [player.Id])],
+            Enabled: true,
+            OccurOnce: true,
+            Chance: 100,
+            Order: 0);
+
+        WorldEngine engine = new TestWorldEngineBuilder()
+            .WithMap(map)
+            .WithDefinition(leaderDefinition)
+            .WithDefinition(TestHelpers.SimpleLord(player.LordId, player.Race, LordCategory.Warrior))
+            .WithPlayer(player)
+            .WithStack(stack)
+            .WithScenarioLocation(zone)
+            .WithScenarioEvent(scenarioEvent)
+            .Build();
+
+        engine.CheckCommand(new WorldStartGameCommand(), [
+            new WorldTurnStartingEvent(player.Id),
+            new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, NewMovementPoints: 3),
+            new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
+            new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
+            new WorldScenarioUnfogEvent(zone.Id, player.Id, Reveal: false),
+            new WorldFogConcealedEvent(player.Id, [
+                new WorldPosition(2, 0),
+                new WorldPosition(3, 0),
+                new WorldPosition(4, 0),
+                new WorldPosition(2, 1),
+                new WorldPosition(3, 1),
+                new WorldPosition(4, 1),
+                new WorldPosition(2, 2),
+                new WorldPosition(3, 2),
+                new WorldPosition(4, 2)
+            ]),
+            new WorldFogRevealedEvent(player.Id, [
+                new WorldPosition(2, 0),
+                new WorldPosition(2, 1),
+                new WorldPosition(2, 2)
+            ]),
+            new WorldScenarioEventTriggeredEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id))
+        ]);
+
+        Assert.That(TestHelpers.SerializeFogOfWar(engine.State.Players[player.Id].FogOfWar), Is.EqualTo([
+            "...??",
+            "...??",
+            "...??"
+        ]));
+    }
+
+    [Test]
+    public void FogEffectNextTurnTest()
+    {
+        WorldMap map = TestHelpers.SimpleMap(5, 3);
+
+        UnitDefinition leaderDefinition = TestHelpers.SimpleLeaderDefinition(
+            TestHelpers.SimpleUnitDefinition("leader", maxHitpoints: 100, initiative: 50, damage: 10),
+            movementPoints: 3,
+            leadership: 1);
+
+        WorldPlayer player = TestHelpers.SimplePlayer(new WorldPlayerId(1), WorldRace.Human, map);
+
+        WorldStack stack = TestHelpers.SimpleStack(
+            new WorldStackId("Stack1"),
+            player.Id,
+            new WorldPosition(1, 1),
+            new UnitGrid<WorldUnit>.Builder()
+                .Place(TestHelpers.SimpleUnit(new WorldUnitId("leader"), leaderDefinition), GridPosition.FrontBottom, false)
+                .Build(),
+            movementPoints: 3);
+
+        ScenarioLocationDefinition zone = new(new ScenarioLocationId("Zone1"), new ScenarioTextId("Watchtower"), new WorldPosition(3, 1), 1);
+
+        ScenarioEventDefinition scenarioEvent = new(
+            new ScenarioEventId("Event1"),
+            [WorldRace.Human],
+            [WorldRace.Human],
+            [new ScenarioEventFrequencyCondition(1)],
+            [new ScenarioEventUnfogEffect(zone.Id, Reveal: false, Radius: null, [player.Id])],
+            Enabled: true,
+            OccurOnce: true,
+            Chance: 100,
+            Order: 0);
+
+        WorldEngine engine = new TestWorldEngineBuilder()
+            .WithMap(map)
+            .WithDefinition(leaderDefinition)
+            .WithDefinition(TestHelpers.SimpleLord(player.LordId, player.Race, LordCategory.Warrior))
+            .WithPlayer(player)
+            .WithStack(stack)
+            .WithScenarioLocation(zone)
+            .WithScenarioEvent(scenarioEvent)
+            .Build();
+
+        engine.DispatchCommand(new WorldStartGameCommand(), dryRun: false);
+        engine.DispatchCommand(new WorldEndTurnCommand(), dryRun: false);
+
+        Assert.That(engine.State.TurnInfo, Is.EqualTo(new WorldTurnInfo(2, player.Id)));
+        Assert.That(TestHelpers.SerializeFogOfWar(engine.State.Players[player.Id].FogOfWar), Is.EqualTo([
+            "...??",
+            "...??",
+            "...??"
+        ]));
+    }
+
+    [Test]
+    public void FogEffectOverStackTest()
+    {
+        WorldMap map = TestHelpers.SimpleMap(5, 3);
+
+        UnitDefinition leaderDefinition = TestHelpers.SimpleLeaderDefinition(
+            TestHelpers.SimpleUnitDefinition("leader", maxHitpoints: 100, initiative: 50, damage: 10),
+            movementPoints: 3,
+            leadership: 1);
+
+        WorldPlayer player = TestHelpers.SimplePlayer(new WorldPlayerId(1), WorldRace.Human, map);
+
+        WorldStack stack = TestHelpers.SimpleStack(
+            new WorldStackId("Stack1"),
+            player.Id,
+            new WorldPosition(3, 1),
+            new UnitGrid<WorldUnit>.Builder()
+                .Place(TestHelpers.SimpleUnit(new WorldUnitId("leader"), leaderDefinition), GridPosition.FrontBottom, false)
+                .Build(),
+            movementPoints: 3);
+
+        ScenarioLocationDefinition zone = new(new ScenarioLocationId("Zone1"), new ScenarioTextId("Watchtower"), new WorldPosition(3, 1), 1);
+
+        ScenarioEventDefinition scenarioEvent = new(
+            new ScenarioEventId("Event1"),
+            [WorldRace.Human],
+            [WorldRace.Human],
+            [new ScenarioEventFrequencyCondition(1)],
+            [new ScenarioEventUnfogEffect(zone.Id, Reveal: false, Radius: null, [player.Id])],
+            Enabled: true,
+            OccurOnce: true,
+            Chance: 100,
+            Order: 0);
+
+        WorldEngine engine = new TestWorldEngineBuilder()
+            .WithMap(map)
+            .WithDefinition(leaderDefinition)
+            .WithDefinition(TestHelpers.SimpleLord(player.LordId, player.Race, LordCategory.Warrior))
+            .WithPlayer(player)
+            .WithStack(stack)
+            .WithScenarioLocation(zone)
+            .WithScenarioEvent(scenarioEvent)
+            .Build();
+
+        engine.CheckCommand(new WorldStartGameCommand(), [
+            new WorldTurnStartingEvent(player.Id),
+            new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, NewMovementPoints: 3),
+            new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
+            new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
+            new WorldScenarioUnfogEvent(zone.Id, player.Id, Reveal: false),
+            new WorldFogConcealedEvent(player.Id, [
+                new WorldPosition(2, 0),
+                new WorldPosition(3, 0),
+                new WorldPosition(4, 0),
+                new WorldPosition(2, 1),
+                new WorldPosition(3, 1),
+                new WorldPosition(4, 1),
+                new WorldPosition(2, 2),
+                new WorldPosition(3, 2),
+                new WorldPosition(4, 2)
+            ]),
+            new WorldFogRevealedEvent(player.Id, [
+                new WorldPosition(2, 0),
+                new WorldPosition(3, 0),
+                new WorldPosition(4, 0),
+                new WorldPosition(2, 1),
+                new WorldPosition(3, 1),
+                new WorldPosition(4, 1),
+                new WorldPosition(2, 2),
+                new WorldPosition(3, 2),
+                new WorldPosition(4, 2)
+            ]),
+            new WorldScenarioEventTriggeredEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id))
+        ]);
+
+        Assert.That(TestHelpers.SerializeFogOfWar(engine.State.Players[player.Id].FogOfWar), Is.EqualTo([
+            ".....",
+            ".....",
+            "....."
+        ]));
+    }
+
+    [Test]
+    public void UnfogEffectBeforePopupTest()
+    {
+        WorldMap map = TestHelpers.SimpleMap(3, 3);
+
+        WorldPlayer player = TestHelpers.SimplePlayer(new WorldPlayerId(1), WorldRace.Human, map) with
+        {
+            FogOfWar = TestHelpers.BuildFogOfWar([
+                "???",
+                "???",
+                "???"
+            ])
+        };
+
+        ScenarioLocationDefinition zone = new(new ScenarioLocationId("Zone1"), new ScenarioTextId("Watchtower"), new WorldPosition(1, 1), 0);
+        ScenarioEventPopupEffect popup = new(
+            new ScenarioTextId("The watchtower is in sight."),
+            ScenarioEventPopupAudience.Triggerer,
+            null,
+            IsPortraitLeft: false,
+            IsPortraitTriggerer: false);
+
+        ScenarioEventDefinition scenarioEvent = new(
+            new ScenarioEventId("Event1"),
+            [WorldRace.Human],
+            [WorldRace.Human],
+            [new ScenarioEventFrequencyCondition(1)],
+            [
+                new ScenarioEventUnfogEffect(zone.Id, Reveal: true, Radius: null, [player.Id]),
+                popup
+            ],
+            Enabled: true,
+            OccurOnce: true,
+            Chance: 100,
+            Order: 0);
+
+        WorldEngine engine = new TestWorldEngineBuilder()
+            .WithMap(map)
+            .WithDefinition(TestHelpers.SimpleLord(player.LordId, player.Race, LordCategory.Warrior))
+            .WithPlayer(player)
+            .WithScenarioLocation(zone)
+            .WithScenarioEvent(scenarioEvent)
+            .Build();
+
+        engine.CheckCommand(new WorldStartGameCommand(), [
+            new WorldTurnStartingEvent(player.Id),
+            new WorldTurnStartedEvent(player.Id),
+            new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
+            new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
+            new WorldScenarioUnfogEvent(zone.Id, player.Id, Reveal: true),
+            new WorldFogRevealedEvent(player.Id, [new WorldPosition(1, 1)]),
+            new WorldScenarioPopupEvent(
+                scenarioEvent.Id,
+                popup.TextId,
+                PortraitId: null,
+                PortraitName: null,
+                IsPortraitLeft: false,
+                player.Id,
+                TriggererPosition: null,
+                [player.Id]),
             new WorldScenarioEventTriggeredEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id))
         ]);
     }
@@ -2572,7 +2864,7 @@ public sealed class WorldEngineScenarioEventEffectTests
             .Build();
 
         _ = engine.DispatchCommand(new WorldStartGameCommand());
-        _ = engine.DispatchCommand(new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1)));
+        _ = engine.DispatchCommand(new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1), AvoidBattles: false));
 
         Assert.That(engine.State, Is.EqualTo(
             engine.State with
@@ -2660,9 +2952,10 @@ public sealed class WorldEngineScenarioEventEffectTests
             };
 
         engine.CheckCommand(new WorldResolveStackBattleCommand(stack.Id, guardian.Id, finalBattleState, IsDuel: false), [
-            new WorldStackBattleEndedEvent(
+            new WorldStackBattleEndingEvent(
                 stack.Id,
                 guardian.Id,
+                new WorldPosition(2, 0),
                 BattleSide.Attacker,
                 TestHelpers.SingleUnitGrid(new WorldUnitId("leader"), leader),
                 UnitGrid<WorldUnit>.Empty),
@@ -2672,7 +2965,8 @@ public sealed class WorldEngineScenarioEventEffectTests
                 player.Id,
                 new WorldUnitGroup.Stack(stack.Id),
                 [new WorldItem(new WorldItemId("Item0001"), itemDefinition.Id, Charges: null)]),
-            new WorldScenarioEventTriggeredEvent(scenarioEvent.Id, player.Id, new ScenarioEventStackDestroyedTrigger(new WorldUnitGroup.Stack(stack.Id)))
+            new WorldScenarioEventTriggeredEvent(scenarioEvent.Id, player.Id, new ScenarioEventStackDestroyedTrigger(new WorldUnitGroup.Stack(stack.Id))),
+            new WorldStackBattleEndedEvent(stack.Id, guardian.Id, new WorldPosition(2, 0), BattleSide.Attacker)
         ]);
 
         Assert.That(engine.State, Is.EqualTo(
@@ -2824,14 +3118,15 @@ public sealed class WorldEngineScenarioEventEffectTests
             };
 
         engine.CheckCommand(new WorldResolveFortificationBattleCommand(queen.Id, city.Id, finalBattleState), [
-            new WorldFortificationBattleEndedEvent(queen.Id, city.Id, BattleSide.Defender, UnitGrid<WorldUnit>.Empty, TestHelpers.SingleUnitGrid(new WorldUnitId("leader"), leader)),
+            new WorldFortificationBattleEndingEvent(queen.Id, city.Id, BattleSide.Defender, UnitGrid<WorldUnit>.Empty, TestHelpers.SingleUnitGrid(new WorldUnitId("leader"), leader)),
             new WorldStackDestroyedEvent(queen.Id, new WorldUnitGroup.Fortification(city.Id), dwarf.Id),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, elf.Id, new ScenarioEventStackDestroyedTrigger(new WorldUnitGroup.Fortification(city.Id))),
             new WorldItemsReceivedEvent(
                 elf.Id,
                 new WorldUnitGroup.Fortification(capital.Id),
                 [new WorldItem(new WorldItemId("Item0001"), itemDefinition.Id, Charges: null)]),
-            new WorldScenarioEventTriggeredEvent(scenarioEvent.Id, elf.Id, new ScenarioEventStackDestroyedTrigger(new WorldUnitGroup.Fortification(city.Id)))
+            new WorldScenarioEventTriggeredEvent(scenarioEvent.Id, elf.Id, new ScenarioEventStackDestroyedTrigger(new WorldUnitGroup.Fortification(city.Id))),
+            new WorldFortificationBattleEndedEvent(queen.Id, city.Id, BattleSide.Defender)
         ]);
 
         Assert.That(engine.State, Is.EqualTo(
@@ -2982,6 +3277,82 @@ public sealed class WorldEngineScenarioEventEffectTests
                     EventStates = ImmutableSortedDictionary<ScenarioEventId, bool>.Empty.Add(scenarioEvent.Id, false)
                 }
             }));
+    }
+
+    [Test]
+    public void RemoveMountainLandmarkEffectTest()
+    {
+        WorldMap map = TestHelpers.SimpleMap(3, 3);
+        WorldPlayer player = TestHelpers.SimplePlayer(new WorldPlayerId(1), WorldRace.Human, map);
+        UnitDefinition unitDefinition = TestHelpers.SimpleLeaderDefinition(
+            TestHelpers.SimpleUnitDefinition("dummy", maxHitpoints: 10, initiative: 50, damage: 5),
+            movementPoints: 6, leadership: 6);
+        WorldStack stack = TestHelpers.SimpleStack(
+            new WorldStackId("Stack1"),
+            player.Id,
+            new WorldPosition(0, 0),
+            TestHelpers.SingleUnitGrid(new WorldUnitId("unit"), unitDefinition),
+            movementPoints: 6);
+        WorldLandmarkDefinition landmarkDefinition = new(
+            new WorldLandmarkDefinitionId("Peak"),
+            new GlobalTextId("Name"),
+            new GlobalTextId("Description"),
+            WorldLandmarkType.Terrain,
+            Mountain: true,
+            Width: 2,
+            Height: 2);
+        WorldLandmark landmark = new(
+            new WorldLandmarkId("Landmark"),
+            landmarkDefinition.Id,
+            new WorldFootprint(new WorldPosition(1, 1), 2, 2));
+        ScenarioEventDefinition scenarioEvent = new(
+            new ScenarioEventId("Event1"),
+            [WorldRace.Human],
+            [WorldRace.Human],
+            [new ScenarioEventFrequencyCondition(1)],
+            [new ScenarioEventRemoveLandmarkEffect(landmark.Id)],
+            Enabled: true,
+            OccurOnce: true,
+            Chance: 100,
+            Order: 0);
+
+        WorldEngine engine = new TestWorldEngineBuilder()
+            .WithMap(map)
+            .WithDefinition(unitDefinition)
+            .WithDefinition(landmarkDefinition)
+            .WithDefinition(TestHelpers.SimpleLord(player.LordId, player.Race, LordCategory.Warrior))
+            .WithPlayer(player)
+            .WithStack(stack)
+            .WithLandmark(landmark)
+            .WithScenarioEvent(scenarioEvent)
+            .Build();
+
+        WorldEngine blockedEngine = new TestWorldEngineBuilder()
+            .WithMap(map)
+            .WithDefinition(unitDefinition)
+            .WithDefinition(landmarkDefinition)
+            .WithDefinition(TestHelpers.SimpleLord(player.LordId, player.Race, LordCategory.Warrior))
+            .WithPlayer(player)
+            .WithStack(stack)
+            .WithLandmark(landmark)
+            .Build();
+
+        _ = blockedEngine.DispatchCommand(new WorldStartGameCommand());
+
+        blockedEngine.CheckCommandError(
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(2, 2), AvoidBattles: false),
+            WorldCommandError.PathNotFound);
+
+        _ = engine.DispatchCommand(new WorldStartGameCommand());
+        _ = engine.DispatchCommand(new WorldMoveStackCommand(stack.Id, new WorldPosition(2, 2), AvoidBattles: false));
+
+        Assert.That(engine.State.Map, Is.EqualTo(TestHelpers.SimpleMap(3, 3)));
+        Assert.That(engine.State.Landmarks, Is.Empty);
+        Assert.That(engine.State.Stacks[stack.Id], Is.EqualTo(stack with
+        {
+            Position = new WorldPosition(2, 2),
+            MovementPoints = 2
+        }));
     }
 
     [Test]
@@ -3236,8 +3607,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackOwnerChangedEvent(stack.Id, newOwner.Id, newSubrace.Id, PlayAnimation: true),
@@ -3308,8 +3679,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackOwnerChangedEvent(stack.Id, newOwner.Id, newSubrace.Id, PlayAnimation: false),
@@ -3377,8 +3748,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackOwnerChangedEvent(stack.Id, player.Id, TestHelpers.NeutralSubrace.Id, PlayAnimation: true),
@@ -3463,9 +3834,9 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
+            new WorldTurnStartedEvent(player.Id),
             new WorldStackMovementRestoredEvent(first.Id, 6),
             new WorldStackMovementRestoredEvent(second.Id, 6),
-            new WorldTurnStartedEvent(player.Id),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackOwnerChangedEvent(first.Id, newOwner.Id, newSubrace.Id, PlayAnimation: true),
@@ -3624,8 +3995,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackRelocatedEvent(stack.Id, new WorldPosition(3, 3), new WorldPosition(4, 4), WorldStackDirection.South),
@@ -3714,8 +4085,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackOwnerChangedEvent(stack.Id, newOwner.Id, newSubrace.Id, PlayAnimation: true),
@@ -3801,8 +4172,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackRelocatedEvent(stack.Id, new WorldPosition(3, 3), new WorldPosition(3, 4), WorldStackDirection.SouthWest),
@@ -3886,8 +4257,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackRelocatedEvent(stack.Id, new WorldPosition(3, 3), new WorldPosition(4, 4), WorldStackDirection.South),
@@ -3967,8 +4338,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackRelocatedEvent(stack.Id, new WorldPosition(3, 3), new WorldPosition(4, 4), WorldStackDirection.South),
@@ -4035,8 +4406,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackOrderChangedEvent(stack.Id, WorldStackOrder.Berserk.Instance),
@@ -4106,9 +4477,9 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
+            new WorldTurnStartedEvent(player.Id),
             new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldStackMovementRestoredEvent(enemy.Id, 6),
-            new WorldTurnStartedEvent(player.Id),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackOrderChangedEvent(stack.Id, order),
@@ -4230,9 +4601,9 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
+            new WorldTurnStartedEvent(player.Id),
             new WorldStackMovementRestoredEvent(first.Id, 6),
             new WorldStackMovementRestoredEvent(second.Id, 6),
-            new WorldTurnStartedEvent(player.Id),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackOrderChangedEvent(first.Id, WorldStackOrder.Berserk.Instance),
@@ -4309,9 +4680,9 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
+            new WorldTurnStartedEvent(player.Id),
             new WorldStackMovementRestoredEvent(first.Id, 6),
             new WorldStackMovementRestoredEvent(second.Id, 6),
-            new WorldTurnStartedEvent(player.Id),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackOrderChangedEvent(first.Id, WorldStackOrder.Berserk.Instance),
@@ -4528,7 +4899,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
@@ -4615,6 +4986,7 @@ public sealed class WorldEngineScenarioEventEffectTests
             .WithPlayer(player)
             .WithDefinition(TestHelpers.SimpleLord(enemy.LordId, enemy.Race, LordCategory.Warrior))
             .WithPlayer(enemy)
+            .WithSubrace(TestHelpers.NeutralSubrace)
             .WithStack(stack)
             .WithStack(ambush)
             .WithScenarioLocation(zone)
@@ -4624,7 +4996,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(
                     stack.Id,
@@ -4704,8 +5076,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(ambush.Id, 6),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(ambush.Id, 6),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldScenarioEventTriggeredEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id))
@@ -4755,7 +5127,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(1, 0)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(1, 0), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(1, 0), WorldStackDirection.SouthEast, 4, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(1, 0), WorldStackDirection.SouthEast, 4, [], null),
@@ -4828,7 +5200,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(1, 0)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(1, 0), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(1, 0), WorldStackDirection.SouthEast, 4, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(1, 0), WorldStackDirection.SouthEast, 4, [], null),
@@ -4933,7 +5305,7 @@ public sealed class WorldEngineScenarioEventEffectTests
             };
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(1, 0)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(1, 0), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(1, 0), WorldStackDirection.SouthEast, 4, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(1, 0), WorldStackDirection.SouthEast, 4, [], null),
@@ -5044,6 +5416,7 @@ public sealed class WorldEngineScenarioEventEffectTests
             .WithPlayer(player)
             .WithDefinition(TestHelpers.SimpleLord(enemy.LordId, enemy.Race, LordCategory.Warrior))
             .WithPlayer(enemy)
+            .WithSubrace(TestHelpers.NeutralSubrace)
             .WithStack(stack)
             .WithStack(ambush)
             .WithScenarioLocation(zone)
@@ -5054,7 +5427,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(
                     stack.Id,
@@ -5087,13 +5460,15 @@ public sealed class WorldEngineScenarioEventEffectTests
             };
 
         engine.CheckCommand(new WorldResolveStackBattleCommand(ambush.Id, stack.Id, finalBattleState, IsDuel: false), [
-            new WorldStackBattleEndedEvent(
+            new WorldStackBattleEndingEvent(
                 ambush.Id,
                 stack.Id,
+                new WorldPosition(0, 1),
                 BattleSide.Defender,
                 UnitGrid<WorldUnit>.Empty,
                 TestHelpers.SingleUnitGrid(new WorldUnitId("leader"), leader)),
-            new WorldStackDestroyedEvent(ambush.Id, new WorldUnitGroup.Stack(stack.Id), stack.OwnerId)
+            new WorldStackDestroyedEvent(ambush.Id, new WorldUnitGroup.Stack(stack.Id), stack.OwnerId),
+            new WorldStackBattleEndedEvent(ambush.Id, stack.Id, new WorldPosition(0, 1), BattleSide.Defender)
         ]);
 
         Assert.That(engine.State, Is.EqualTo(
@@ -5169,7 +5544,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
@@ -5626,7 +6001,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(2, 1)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(2, 1), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(3, 1), new WorldPosition(2, 1), WorldStackDirection.NorthWest, 4, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(3, 1), new WorldPosition(2, 1), WorldStackDirection.NorthWest, 4, [], null),
@@ -5884,8 +6259,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackOwnerChangedEvent(stack.Id, newOwner.Id, newSubrace.Id, PlayAnimation: true),
@@ -5969,8 +6344,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackOwnerChangedEvent(stack.Id, newOwner.Id, newSubrace.Id, PlayAnimation: true),
@@ -6057,8 +6432,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackOwnerChangedEvent(stack.Id, player.Id, newSubrace.Id, PlayAnimation: true),
@@ -6192,16 +6567,18 @@ public sealed class WorldEngineScenarioEventEffectTests
             };
 
         engine.CheckCommand(new WorldResolveStackBattleCommand(escort.Id, sentinel.Id, finalBattleState, IsDuel: false), [
-            new WorldStackBattleEndedEvent(
+            new WorldStackBattleEndingEvent(
                 escort.Id,
                 sentinel.Id,
+                new WorldPosition(2, 0),
                 BattleSide.Defender,
                 UnitGrid<WorldUnit>.Empty,
                 TestHelpers.SingleUnitGrid(new WorldUnitId("leader"), leader)),
             new WorldStackDestroyedEvent(escort.Id, new WorldUnitGroup.Stack(sentinel.Id), sentinel.OwnerId),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, enemy.Id, new ScenarioEventStackDestroyedTrigger(new WorldUnitGroup.Stack(sentinel.Id))),
             new WorldScenarioEndedEvent(WinnerId: null),
-            new WorldScenarioEventTriggeredEvent(scenarioEvent.Id, enemy.Id, new ScenarioEventStackDestroyedTrigger(new WorldUnitGroup.Stack(sentinel.Id)))
+            new WorldScenarioEventTriggeredEvent(scenarioEvent.Id, enemy.Id, new ScenarioEventStackDestroyedTrigger(new WorldUnitGroup.Stack(sentinel.Id))),
+            new WorldStackBattleEndedEvent(escort.Id, sentinel.Id, new WorldPosition(2, 0), BattleSide.Defender)
         ]);
 
         Assert.That(engine.State, Is.EqualTo(
@@ -6271,7 +6648,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
@@ -6343,7 +6720,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
@@ -6415,7 +6792,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
@@ -6648,8 +7025,8 @@ public sealed class WorldEngineScenarioEventEffectTests
 
         engine.CheckCommand(new WorldStartGameCommand(), [
             new WorldTurnStartingEvent(player.Id),
-            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnStartedEvent(player.Id),
+            new WorldStackMovementRestoredEvent(stack.Id, 6),
             new WorldTurnResourcesGeneratedEvent(player.Id, new WorldResourceSet(100, 0, 0, 25, 0, 0)),
             new WorldScenarioEventTriggeringEvent(scenarioEvent.Id, player.Id, new ScenarioEventTurnStartedTrigger(player.Id)),
             new WorldStackRemovedEvent(stack.Id),
@@ -6817,7 +7194,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         WorldState before = engine.State;
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(
                     stack.Id,
@@ -6917,7 +7294,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         WorldState before = engine.State;
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
@@ -7115,7 +7492,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
@@ -7182,7 +7559,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
@@ -7283,7 +7660,7 @@ public sealed class WorldEngineScenarioEventEffectTests
         _ = engine.DispatchCommand(new WorldStartGameCommand());
 
         engine.CheckCommand(
-            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1)),
+            new WorldMoveStackCommand(stack.Id, new WorldPosition(0, 1), AvoidBattles: false),
             [
                 new WorldStackMovingEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),
                 new WorldStackMovedEvent(stack.Id, new WorldPosition(0, 0), new WorldPosition(0, 1), WorldStackDirection.SouthWest, 4, [], null),

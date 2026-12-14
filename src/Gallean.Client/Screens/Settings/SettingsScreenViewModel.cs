@@ -17,7 +17,9 @@ internal sealed class SettingsScreenViewModel : AbstractScreenViewModel
     private bool lockCursor;
     private Language? interfaceLanguage;
     private Language? audioLanguage;
-    private BattlePosition battlePosition;
+    private bool reachHighlight;
+    private bool allowPathBattles;
+    private bool mapGrid;
 
     public SettingsScreenViewModel(GameViewModel gameViewModel)
     {
@@ -34,7 +36,9 @@ internal sealed class SettingsScreenViewModel : AbstractScreenViewModel
         lockCursor = gameViewModel.Settings.LockCursor;
         interfaceLanguage = gameViewModel.Settings.InterfaceLanguage;
         audioLanguage = gameViewModel.Settings.AudioLanguage;
-        battlePosition = gameViewModel.Settings.BattlePosition;
+        reachHighlight = gameViewModel.Settings.ReachHighlight;
+        allowPathBattles = gameViewModel.Settings.AllowPathBattles;
+        mapGrid = gameViewModel.Settings.MapGrid;
 
         gameViewModel.PropertyChanged += OnGamePropertyChanged;
     }
@@ -49,7 +53,6 @@ internal sealed class SettingsScreenViewModel : AbstractScreenViewModel
     public IReadOnlyList<BattleSpeed> BattleSpeeds => Enum.GetValues<BattleSpeed>();
     public IReadOnlyList<MovementSpeed> MovementSpeeds => Enum.GetValues<MovementSpeed>();
     public IReadOnlyList<Language> Languages { get; } = Enum.GetValues<Language>();
-    public IReadOnlyList<BattlePosition> BattlePositions => Enum.GetValues<BattlePosition>();
 
     public int SoundVolume
     {
@@ -184,12 +187,36 @@ internal sealed class SettingsScreenViewModel : AbstractScreenViewModel
         }
     }
 
-    public BattlePosition BattlePosition
+    public bool ReachHighlight
     {
-        get => battlePosition;
+        get => reachHighlight;
         set
         {
-            if (SetProperty(ref battlePosition, value))
+            if (SetProperty(ref reachHighlight, value))
+            {
+                Apply();
+            }
+        }
+    }
+
+    public bool AllowPathBattles
+    {
+        get => allowPathBattles;
+        set
+        {
+            if (SetProperty(ref allowPathBattles, value))
+            {
+                Apply();
+            }
+        }
+    }
+
+    public bool MapGrid
+    {
+        get => mapGrid;
+        set
+        {
+            if (SetProperty(ref mapGrid, value))
             {
                 Apply();
             }
@@ -218,7 +245,7 @@ internal sealed class SettingsScreenViewModel : AbstractScreenViewModel
 
     private void Apply()
     {
-        gameViewModel.UpdateSettings(GameSettings.Create(soundVolume, musicVolume, gameViewModel.IsWindowed, renderResolution, autoSaveInterval, autoSaveLimit, battleSpeed, uiSize, lockCursor, movementSpeed, interfaceLanguage, audioLanguage, battlePosition));
+        gameViewModel.UpdateSettings(GameSettings.Create(soundVolume, musicVolume, gameViewModel.IsWindowed, renderResolution, autoSaveInterval, autoSaveLimit, battleSpeed, uiSize, lockCursor, movementSpeed, interfaceLanguage, audioLanguage, gameViewModel.Settings.BattlePosition, reachHighlight, allowPathBattles, mapGrid));
     }
 
     private void OnGamePropertyChanged(object? sender, PropertyChangedEventArgs e)

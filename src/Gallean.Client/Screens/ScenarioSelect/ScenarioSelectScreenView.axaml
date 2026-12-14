@@ -51,7 +51,16 @@
           ColumnDefinitions="440,56,440"
           RowDefinitions="Auto,Auto,Auto,*,Auto">
 
-      <local:OutlinedTextBlock Grid.Row="0" Grid.Column="0" Text="{local:Text 'New quest'}" Classes="h1" Foreground="{StaticResource ScenarioSelectAccentBrush}" />
+      <local:AnimatedTextBlock Grid.Row="0"
+                               Grid.Column="0"
+                               Text="{local:Text 'New quest'}"
+                               Classes="h1"
+                               Foreground="{StaticResource ScenarioSelectAccentBrush}"
+                               HorizontalAlignment="Left"
+                               Reveal="{x:Static local:AnimatedTextReveal.SmokeGlyphs}"
+                               SmokeColor="{x:Static local:Theme+ScenarioSelect.SmokeColor}"
+                               IsSkippable="False"
+                               RevealDelay="0:0:0.2" />
 
       <Border Grid.Row="1"
               Grid.Column="0"
@@ -62,7 +71,7 @@
               Margin="0,10,0,20" />
 
       <Grid Grid.Row="2" Grid.Column="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="16" Margin="14,0,16,8">
-        <local:OutlinedTextBlock Grid.Column="0" Text="{local:Text 'Quest'}" Classes="label" />
+        <local:OutlinedTextBlock Grid.Column="0" Text="{local:Text 'Quests'}" Classes="label" />
         <Button Grid.Column="1"
                 Classes="link"
                 Content="{local:Text 'Delete'}"
@@ -71,7 +80,7 @@
                 VerticalAlignment="Bottom" />
         <Button Grid.Column="2"
                 Classes="link"
-                Content="{local:Text 'Import'}"
+                Content="{local:Text 'Import custom quest'}"
                 Click="OnImportClick"
                 VerticalAlignment="Bottom" />
       </Grid>
@@ -111,7 +120,7 @@
                 local:PlateChrome.TextureSeed="1"
                 Content="{local:Text 'Back'}"
                 Command="{Binding Game.ShowMainMenuCommand}" />
-        <Button Grid.Column="1" Classes="pill primary default" local:PlateChrome.TextureSeed="2" Content="{local:Text 'Start game'}" Command="{Binding StartCommand}" />
+        <Button Grid.Column="1" Classes="pill success default" local:PlateChrome.TextureSeed="2" Content="{local:Text 'Start game'}" Command="{Binding StartCommand}" />
       </Grid>
 
       <StackPanel Grid.Row="2"

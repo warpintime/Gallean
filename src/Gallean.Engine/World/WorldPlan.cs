@@ -6,6 +6,10 @@ namespace Gallean.Engine;
 
 public sealed class WorldPlan
 {
+    private readonly record struct InterceptingCellsKey(
+        WorldStackId StackId,
+        WorldMovementCalculator.MovementProfile Profile);
+
     private readonly record struct ObjectiveKey(
         IGameScenarioProvider Scenario,
         WorldPlayerId PlayerId);
@@ -13,7 +17,8 @@ public sealed class WorldPlan
     private readonly record struct PathMapKey(
         WorldPosition Start,
         ImmutableBitmap? FogOfWar,
-        WorldMovementCalculator.MovementProfile Profile);
+        WorldMovementCalculator.MovementProfile Profile,
+        ImmutableBitmap? InterceptingCells);
 
     private static readonly ConditionalWeakTable<WorldState, WorldPlan> Cache = [];
 
@@ -22,6 +27,7 @@ public sealed class WorldPlan
     private readonly Lazy<Dictionary<WorldPlayerId, WorldCapital>> capitals;
     private readonly Lazy<HashSet<WorldPlayerId>> defeatedPlayers;
     private readonly Lazy<Dictionary<WorldPosition, WorldFortification>> fortifications;
+    private readonly Dictionary<InterceptingCellsKey, ImmutableBitmap> interceptingCells;
     private readonly Lazy<Dictionary<WorldPosition, WorldLandmark>> landmarks;
     private readonly Lazy<ImmutableBitmap> obstacleCells;
     private readonly Dictionary<ObjectiveKey, ImmutableArray<WorldObjective>> objectives;
@@ -45,6 +51,7 @@ public sealed class WorldPlan
         capitals = new Lazy<Dictionary<WorldPlayerId, WorldCapital>>(BuildCapitals);
         defeatedPlayers = new Lazy<HashSet<WorldPlayerId>>(BuildDefeatedPlayers);
         fortifications = new Lazy<Dictionary<WorldPosition, WorldFortification>>(BuildFortifications);
+        interceptingCells = [];
         landmarks = new Lazy<Dictionary<WorldPosition, WorldLandmark>>(BuildLandmarks);
         objectives = [];
         obstacleCells = new Lazy<ImmutableBitmap>(BuildObstacleCells);
@@ -191,19 +198,26 @@ public sealed class WorldPlan
                WorldMovementCalculator.IsPassable(state.Map, position, profile);
     }
 
+    internal bool CanPlaceRodAt(WorldPosition position)
+    {
+        if (!state.Map.IsValidPosition(position))
+        {
+            return false;
+        }
+
+        WorldMapCell cell = state.Map.GetCellAt(position);
+
+        return cell.Terrain != WorldMapTerrain.Water &&
+               cell.Feature is not (WorldMapFeature.Mountain or WorldMapFeature.Forest or WorldMapFeature.Road) &&
+               !HasStructureAt(position) &&
+               GetStackAt(position) is null &&
+               GetBagAt(position) is null &&
+               !IsNextToCity(position);
+    }
+
     internal int GetStepCost(WorldPosition from, WorldPosition to, WorldMovementCalculator.MovementProfile profile)
     {
         int cost = WorldMovementCalculator.GetMovementCost(state.Map, to, profile);
-
-        if (cost >= int.MaxValue)
-        {
-            WorldStack? targetStack = GetStackAt(to);
-
-            if (targetStack is not null)
-            {
-                cost = WorldMovementCalculator.GetMovementCost(state.Map, from, profile);
-            }
-        }
 
         if (cost >= int.MaxValue)
         {
@@ -352,10 +366,7 @@ public sealed class WorldPlan
 
         foreach (WorldFortification fortification in state.Fortifications.Values)
         {
-            if (fortification is WorldCapital or WorldCity)
-            {
-                entrances.Set(fortification.Entrance.X, fortification.Entrance.Y);
-            }
+            entrances.Set(fortification.Entrance.X, fortification.Entrance.Y);
         }
 
         foreach (WorldSite site in state.Sites.Values)
@@ -388,6 +399,11 @@ public sealed class WorldPlan
         foreach (WorldBag bag in state.Bags.Values)
         {
             terminals.Set(bag.Position.X, bag.Position.Y);
+        }
+
+        foreach (WorldRod rod in state.Rods.Values)
+        {
+            terminals.Set(rod.Position.X, rod.Position.Y);
         }
 
         return terminals.ToImmutable();
@@ -467,9 +483,10 @@ public sealed class WorldPlan
         WorldPosition end,
         ImmutableBitmap? fogOfWar,
         WorldMovementCalculator.MovementProfile profile,
-        WorldMovementLimit limit)
+        WorldMovementLimit limit,
+        ImmutableBitmap? interceptingCells)
     {
-        WorldPathMap? pathMap = GetPathMap(start, fogOfWar, profile);
+        WorldPathMap? pathMap = GetPathMap(start, fogOfWar, profile, interceptingCells);
 
         if (pathMap is null)
         {
@@ -482,9 +499,10 @@ public sealed class WorldPlan
     internal WorldPathMap? GetPathMap(
         WorldPosition start,
         ImmutableBitmap? fogOfWar,
-        WorldMovementCalculator.MovementProfile profile)
+        WorldMovementCalculator.MovementProfile profile,
+        ImmutableBitmap? interceptingCells)
     {
-        PathMapKey key = new(start, fogOfWar, profile);
+        PathMapKey key = new(start, fogOfWar, profile, interceptingCells);
 
         if (!pathMaps.TryGetValue(key, out WorldPathMap? pathMap))
         {
@@ -494,12 +512,42 @@ public sealed class WorldPlan
                 fogOfWar,
                 GetBlockedCells(profile),
                 terminalCells.Value,
+                interceptingCells,
                 (from, to) => GetStepCost(from, to, profile));
 
             pathMaps.Add(key, pathMap);
         }
 
         return pathMap;
+    }
+
+    internal ImmutableBitmap GetInterceptingCells(
+        WorldStack stack,
+        WorldMovementCalculator.MovementProfile profile,
+        IGameDefinitionProvider definitions)
+    {
+        InterceptingCellsKey key = new(stack.Id, profile);
+
+        if (!interceptingCells.TryGetValue(key, out ImmutableBitmap? cells))
+        {
+            cells = BuildInterceptingCells(stack, profile, definitions);
+            interceptingCells.Add(key, cells);
+        }
+
+        return cells;
+    }
+
+    private bool IsNextToCity(WorldPosition position)
+    {
+        foreach (WorldPosition tile in ScenarioLocationCalculator.EnumerateTiles(position, 1, state.Map))
+        {
+            if (GetFortificationAt(tile) is WorldCity or WorldCapital)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private ImmutableBitmap GetBlockedCells(WorldMovementCalculator.MovementProfile profile)
@@ -511,6 +559,24 @@ public sealed class WorldPlan
         }
 
         return cells;
+    }
+
+    private ImmutableBitmap BuildInterceptingCells(
+        WorldStack stack,
+        WorldMovementCalculator.MovementProfile profile,
+        IGameDefinitionProvider definitions)
+    {
+        ImmutableBitmap.Builder cells = ImmutableBitmap.Create(state.Map.Width, state.Map.Height).ToBuilder();
+
+        foreach (WorldStack other in state.Stacks.Values)
+        {
+            if (PathTraversalCalculator.IsIntercepting(state, this, stack, profile, other, definitions))
+            {
+                cells.Set(other.Position.X, other.Position.Y);
+            }
+        }
+
+        return cells.ToImmutable();
     }
 
     private ImmutableBitmap BuildObstacleCells()
@@ -529,7 +595,14 @@ public sealed class WorldPlan
 
         foreach (WorldFortification fortification in state.Fortifications.Values)
         {
-            BlockFootprint(cells, fortification.Footprint, fortification.Entrance);
+            if (FortificationCalculator.CanEnter(fortification) || FortificationCalculator.IsDefended(fortification))
+            {
+                BlockFootprint(cells, fortification.Footprint, fortification.Entrance);
+            }
+            else
+            {
+                SetFootprint(cells, fortification.Footprint);
+            }
         }
 
         foreach (WorldSite site in state.Sites.Values)
@@ -570,11 +643,18 @@ public sealed class WorldPlan
             for (int x = 0; x < state.Map.Width; x++)
             {
                 WorldPosition position = new(x, y);
-                WorldStack? stack = GetStackAt(position);
 
-                if (stack is null && !WorldMovementCalculator.IsPassable(state.Map, position, profile))
+                if (!WorldMovementCalculator.IsPassable(state.Map, position, profile))
                 {
                     cells.Set(x, y);
+                }
+                else if (GetStackAt(position) is not null)
+                {
+                    cells.Clear(x, y);
+                }
+                else if (profile.IsRodPlanter && GetRodAt(position) is not null)
+                {
+                    cells.Clear(x, y);
                 }
             }
         }

@@ -289,6 +289,7 @@ public sealed class BattleAnimationStateBuilderTests
     {
         return new UnitAttackDefinition(
             Id: new UnitAttackDefinitionId(id),
+            NameTextId: new GlobalTextId("attack"),
             Type: type,
             Source: UnitAttackSource.Life,
             Initiative: 50,
@@ -393,6 +394,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -476,6 +478,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -559,6 +562,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -644,6 +648,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -728,6 +733,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -812,6 +818,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -895,6 +902,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -966,6 +974,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -1037,6 +1046,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -1119,6 +1129,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -1209,6 +1220,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -1299,6 +1311,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -1376,6 +1389,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -1491,6 +1505,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -1608,6 +1623,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -1709,6 +1725,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -1813,6 +1830,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -1904,6 +1922,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -2005,6 +2024,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -2081,6 +2101,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -2159,6 +2180,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -2215,6 +2237,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -2288,6 +2311,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -2368,6 +2392,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -2450,6 +2475,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -2538,6 +2564,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -2614,6 +2641,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -2709,6 +2737,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -2802,6 +2831,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -2891,6 +2921,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -2968,6 +2999,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -3061,6 +3093,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -3137,6 +3170,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -3205,6 +3239,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -3287,6 +3322,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -3356,6 +3392,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -3446,6 +3483,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -3537,6 +3575,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -3614,6 +3653,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -3722,6 +3762,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -3797,6 +3838,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         BattleAnimationStateBuilder builder = new(
@@ -3848,6 +3890,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         BattleAnimationStateBuilder builder = new(
@@ -3915,6 +3958,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -3975,6 +4019,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -4037,6 +4082,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         BattleAnimationStateBuilder builder = new(
@@ -4084,6 +4130,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         BattleAnimationStateBuilder builder = new(
@@ -4134,6 +4181,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         BattleAnimationStateBuilder builder = new(
@@ -4184,6 +4232,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         BattleAnimationStateBuilder builder = new(
@@ -4234,6 +4283,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         BattleAnimationStateBuilder builder = new(
@@ -4300,6 +4350,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -4391,6 +4442,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -4485,6 +4537,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -4570,6 +4623,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -4663,6 +4717,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -4759,6 +4814,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -4858,6 +4914,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IGameDefinitionProvider definitions = new TestGameDefinitionProviderBuilder()
@@ -4936,6 +4993,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -5013,6 +5071,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -5042,7 +5101,7 @@ public sealed class BattleAnimationStateBuilderTests
                 new BattleUnitTurnStartedEvent(new BattleUnitTurn(new BattleUnitId(1), BattleUnitTurnType.Normal))
             ]);
         Assert.That(FormatAnimation(Assert.NotNull(animation)), Is.EqualTo([
-            "sequence 57 frames",
+            "sequence 45 frames",
             "@0 unit 1 body Attack Alive for 16 frames",
             "@0 sound battle-unit-attack/atk/4",
             "@7 unit 2 feedback +15 Effect Paralyzed",
@@ -5100,6 +5159,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -5211,6 +5271,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -5337,6 +5398,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -5430,6 +5492,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -5538,6 +5601,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -5622,6 +5686,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -5714,6 +5779,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -5789,6 +5855,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -5874,6 +5941,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -5990,6 +6058,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -6100,6 +6169,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -6179,6 +6249,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -6257,6 +6328,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -6340,6 +6412,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -6422,6 +6495,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -6500,6 +6574,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -6579,6 +6654,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -6659,6 +6735,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -6745,6 +6822,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -6824,6 +6902,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -6902,6 +6981,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -6978,6 +7058,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -7057,6 +7138,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -7129,6 +7211,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -7246,6 +7329,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -7354,6 +7438,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -7432,6 +7517,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -7508,6 +7594,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -7597,6 +7684,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -7709,6 +7797,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -7794,6 +7883,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -7881,6 +7971,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -7977,6 +8068,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()
@@ -8057,6 +8149,7 @@ public sealed class BattleAnimationStateBuilderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         IAssetMetadataProvider assets = new TestMetadataProviderBuilder()

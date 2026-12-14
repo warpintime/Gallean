@@ -125,7 +125,7 @@ internal partial class WorldEngine
             {
                 if (plan.CanPlaceStackAt(candidate, profile))
                 {
-                    WorldPath? path = plan.GetPath(stack.Position, candidate, fogOfWar: null, profile, WorldMovementLimit.Unlimited);
+                    WorldPath? path = plan.GetPath(stack.Position, candidate, fogOfWar: null, profile, WorldMovementLimit.Unlimited, interceptingCells: null);
 
                     return Relocate(stack, path, candidate, finalDirection: null, context.State);
                 }
@@ -475,8 +475,8 @@ internal partial class WorldEngine
 
             int value = Math.Clamp(
                 effect.Relation,
-                DiplomacyCalculator.RelationMinimum,
-                DiplomacyCalculator.RelationMaximum);
+                DiplomacyCalculator.RelationMin,
+                DiplomacyCalculator.RelationMax);
 
             WorldRelationLevel level = DiplomacyCalculator.ResolveRelationLevel(value, Context.Globals);
 
@@ -497,45 +497,46 @@ internal partial class WorldEngine
 
         public ScenarioEventEffectResult Visit(ScenarioEventUnfogEffect effect, ScenarioEventEffectContext context)
         {
-            if (!effect.Reveal)
-            {
-                return Empty(context.State);
-            }
-
             ScenarioLocationDefinition location = Context.Scenario.GetLocation(effect.Location);
             int radius = effect.Radius ?? location.Radius;
             List<WorldEvent> events = [];
-            WorldState state = context.State;
 
             foreach (WorldPlayerId playerId in effect.Players)
             {
-                if (state.Players.TryGetValue(playerId, out WorldPlayer? player))
+                if (context.State.Players.TryGetValue(playerId, out WorldPlayer? player))
                 {
-                    ImmutableBitmap.Builder fog = player.FogOfWar.ToBuilder();
-                    ImmutableArray<WorldPosition>.Builder revealed = ImmutableArray.CreateBuilder<WorldPosition>();
+                    ImmutableArray<WorldPosition>.Builder positions = ImmutableArray.CreateBuilder<WorldPosition>();
 
-                    foreach (WorldPosition tile in ScenarioLocationCalculator.EnumerateTiles(location.Position, radius, state.Map))
+                    foreach (WorldPosition tile in ScenarioLocationCalculator.EnumerateTiles(location.Position, radius, context.State.Map))
                     {
-                        if (!player.FogOfWar.Get(tile.X, tile.Y))
+                        if (player.FogOfWar.Get(tile.X, tile.Y) != effect.Reveal)
                         {
-                            fog.Set(tile.X, tile.Y);
-                            revealed.Add(tile);
+                            positions.Add(tile);
                         }
                     }
 
-                    if (revealed.Count > 0)
-                    {
-                        events.Add(new WorldFogRevealedEvent(playerId, revealed.ToImmutable()));
+                    events.Add(new WorldScenarioUnfogEvent(effect.Location, playerId, effect.Reveal));
 
-                        state = state with
-                        {
-                            Players = state.Players.SetItem(playerId, player with { FogOfWar = fog.ToImmutable() })
-                        };
+                    if (positions.Count > 0)
+                    {
+                        events.Add(CreateFogEvent(playerId, effect.Reveal, positions.ToImmutable()));
                     }
                 }
             }
 
-            return new ScenarioEventEffectResult(state, events);
+            return new ScenarioEventEffectResult(context.State, events);
+        }
+
+        private static WorldEvent CreateFogEvent(WorldPlayerId playerId, bool reveal, ImmutableArray<WorldPosition> positions)
+        {
+            if (reveal)
+            {
+                return new WorldFogRevealedEvent(playerId, positions);
+            }
+            else
+            {
+                return new WorldFogConcealedEvent(playerId, positions);
+            }
         }
 
         public ScenarioEventEffectResult Visit(ScenarioEventRemoveMountainEffect effect, ScenarioEventEffectContext context)
@@ -814,7 +815,7 @@ internal partial class WorldEngine
             WorldMovementCalculator.MovementProfile profile,
             WorldPosition from)
         {
-            WorldPathMap? pathMap = plan.GetPathMap(from, fogOfWar: null, profile);
+            WorldPathMap? pathMap = plan.GetPathMap(from, fogOfWar: null, profile, interceptingCells: null);
             WorldPosition? position = null;
             ScenarioStackDestination? nearest = null;
             int nearestCost = int.MaxValue;

@@ -6,15 +6,6 @@ internal sealed partial class WorldAiPlanner
 {
     private sealed partial record AttackAction(WorldAiContext Context, int Priority) : AbstractStackAction(Context, Priority)
     {
-        private enum ScoringType
-        {
-            Ordered,
-            Roaming,
-            Prefiltered,
-            Simulated,
-            Summon
-        }
-
         private const int BlockingRadius = 1;
 
         public override WorldAiActionPlan? Visit(WorldStackOrder.Normal order, ActionContext context)
@@ -42,14 +33,14 @@ internal sealed partial class WorldAiPlanner
                 }
             }
 
-            return PlanAttack(context, targets, ScoringType.Ordered);
+            return PlanAttack(context, targets, BattleScoringType.Ordered);
         }
 
         public override WorldAiActionPlan? Visit(WorldStackOrder.AttackStack order, ActionContext context)
         {
             if (context.State.Stacks.TryGetValue(order.TargetId, out WorldStack? target) && !target.Concealed)
             {
-                return PlanAttack(context, [new WorldAiTarget.Stack(order.TargetId)], ScoringType.Ordered);
+                return PlanAttack(context, [new WorldAiTarget.Stack(order.TargetId)], BattleScoringType.Ordered);
             }
             else
             {
@@ -69,12 +60,12 @@ internal sealed partial class WorldAiPlanner
             TargetArea adjacentArea = new(protectedStack.Position, 1);
             IEnumerable<WorldAiTarget> adjacentTiles = EnumerateFreeTiles(context.State, context.Stack, adjacentArea, Context.Engine.Definitions);
 
-            return PlanAttack(context, targets.Concat(adjacentTiles), ScoringType.Ordered);
+            return PlanAttack(context, targets.Concat(adjacentTiles), BattleScoringType.Ordered);
         }
 
         public override WorldAiActionPlan? Visit(WorldStackOrder.SecureCity order, ActionContext context)
         {
-            return PlanAttack(context, [new WorldAiTarget.Fortification(order.TargetId)], ScoringType.Ordered);
+            return PlanAttack(context, [new WorldAiTarget.Fortification(order.TargetId)], BattleScoringType.Ordered);
         }
 
         public override WorldAiActionPlan? Visit(WorldStackOrder.Roam order, ActionContext context)
@@ -84,7 +75,7 @@ internal sealed partial class WorldAiPlanner
 
             if (fortification is not (WorldCity or WorldCapital { CapturedById: null }))
             {
-                return PlanAttack(context, Enumerate(context.State, context.Stack, TargetType.Enemy, area: null, Context.Engine.Definitions), ScoringType.Roaming);
+                return PlanAttack(context, Enumerate(context.State, context.Stack, TargetType.Enemy, area: null, Context.Engine.Definitions), BattleScoringType.Roaming);
             }
             else
             {
@@ -105,7 +96,7 @@ internal sealed partial class WorldAiPlanner
             {
                 TargetArea area = new(order.TargetPosition, order.Radius);
 
-                return PlanAttack(context, EnumerateFreeTiles(context.State, context.Stack, area, Context.Engine.Definitions), ScoringType.Ordered);
+                return PlanAttack(context, EnumerateFreeTiles(context.State, context.Stack, area, Context.Engine.Definitions), BattleScoringType.Ordered);
             }
             else
             {
@@ -123,12 +114,12 @@ internal sealed partial class WorldAiPlanner
                 targets = targets.Concat(EnumerateFreeTiles(context.State, context.Stack, area, Context.Engine.Definitions));
             }
 
-            return PlanAttack(context, targets, ScoringType.Ordered);
+            return PlanAttack(context, targets, BattleScoringType.Ordered);
         }
 
         public override WorldAiActionPlan? Visit(WorldStackOrder.Berserk order, ActionContext context)
         {
-            return PlanAttack(context, Enumerate(context.State, context.Stack, TargetType.Enemy, area: null, Context.Engine.Definitions), ScoringType.Ordered);
+            return PlanAttack(context, Enumerate(context.State, context.Stack, TargetType.Enemy, area: null, Context.Engine.Definitions), BattleScoringType.Ordered);
         }
 
         public override WorldAiActionPlan? Visit(WorldStackOrder.Assist order, ActionContext context)
@@ -165,48 +156,30 @@ internal sealed partial class WorldAiPlanner
                 return null;
             }
 
-            WorldAiActionPlan? best = null;
+            (int Score, BattleInfo Battle)? best = null;
 
-            foreach (IGrouping<ScoringType, WorldAiTarget> group in targets.GroupBy(target => GetScoringType(context, target)))
+            foreach (BattleInfo battle in EnumerateBattles(context, targets))
             {
-                WorldAiActionPlan? plan = PlanAttack(context, group, group.Key);
+                int score = ScoreBattle(context, battle, battle.ScoringType);
 
-                if (plan is not null && (best is null || plan.Value.Score > best.Value.Score))
+                if (score > 0)
                 {
-                    best = plan;
+                    if (best is null || score > best.Value.Score)
+                    {
+                        best = (score, battle);
+                    }
                 }
             }
 
-            return best;
+            if (best is null)
+            {
+                return null;
+            }
+
+            return MakeAttackPlan(context, best.Value.Battle, best.Value.Score);
         }
 
-        private ScoringType GetScoringType(ActionContext context, WorldAiTarget target)
-        {
-            WorldPlayer owner = context.State.Players[context.Stack.OwnerId];
-
-            if (IsSummon(context.Stack))
-            {
-                return ScoringType.Summon;
-            }
-            else if (!WorldHelpers.IsRacePlayable(owner.Race))
-            {
-                return ScoringType.Roaming;
-            }
-            else if (IsNeutralTarget(context.State, target))
-            {
-                return ScoringType.Simulated;
-            }
-            else if (context.State.Difficulty is WorldDifficulty.Hard or WorldDifficulty.VeryHard)
-            {
-                return ScoringType.Simulated;
-            }
-            else
-            {
-                return ScoringType.Prefiltered;
-            }
-        }
-
-        private WorldAiActionPlan? PlanAttack(ActionContext context, IEnumerable<WorldAiTarget> targets, ScoringType scoring)
+        private WorldAiActionPlan? PlanAttack(ActionContext context, IEnumerable<WorldAiTarget> targets, BattleScoringType scoring)
         {
             (int Score, BattleInfo Battle)? best = null;
 
@@ -257,7 +230,7 @@ internal sealed partial class WorldAiPlanner
             }
             else if (attackSummon is not null)
             {
-                WorldAiMoveStackCommand moveCommand = new(attackSummon.Id, battle.BattlePosition);
+                WorldAiMoveStackCommand moveCommand = new(attackSummon.Id, battle.BattlePosition, context.AvoidBattles);
 
                 return MakePlan(score, moveCommand, context.Memory);
             }
@@ -269,7 +242,7 @@ internal sealed partial class WorldAiPlanner
             {
                 WorldAiStackMemory stackMemory = context.Memory.GetStackMemory(context.Stack);
                 WorldAiMemory memory = context.Memory.WithStackMemory(context.Stack.Id, stackMemory with { Target = battle.Target });
-                WorldAiMoveStackCommand moveCommand = new(context.Stack.Id, battle.TargetPosition);
+                WorldAiMoveStackCommand moveCommand = new(context.Stack.Id, battle.TargetPosition, context.AvoidBattles);
 
                 return MakePlan(score, moveCommand, memory);
             }
@@ -328,22 +301,29 @@ internal sealed partial class WorldAiPlanner
             return null;
         }
 
-        private int ScoreBattle(ActionContext context, BattleInfo battle, ScoringType scoring)
+        private int ScoreBattle(ActionContext context, BattleInfo battle, BattleScoringType scoring)
         {
             return scoring switch
             {
-                ScoringType.Ordered => UtilityScore.Combine(
-                [
-                    Considerations.PowerRatio(battle.Power),
-                    Considerations.ScenarioObjective(context, battle.Target),
-                    Considerations.ScenarioBlockedTarget(context, battle.BattleTarget),
-                    Considerations.Survival(Context.Estimator, context, battle)
-                ]),
-                ScoringType.Roaming => ScoreRoamingBattle(context, battle),
-                ScoringType.Prefiltered => ScorePrefilteredBattle(context, battle),
-                ScoringType.Simulated => ScoreSimulatedBattle(context, battle),
-                ScoringType.Summon => ScoreSummonBattle(context, battle)
+                BattleScoringType.Ordered => ScoreOrderedBattle(context, battle),
+                BattleScoringType.Roaming => ScoreRoamingBattle(context, battle),
+                BattleScoringType.Prefiltered => ScorePrefilteredBattle(context, battle),
+                BattleScoringType.Simulated => ScoreSimulatedBattle(context, battle),
+                BattleScoringType.Summon => ScoreSummonBattle(context, battle)
             };
+        }
+
+        private int ScoreOrderedBattle(ActionContext context, BattleInfo battle)
+        {
+            WorldAiEstimator.BattleEstimate estimate = Context.Estimator.EstimateBattle(battle.BattleState);
+
+            return UtilityScore.Combine(
+            [
+                Considerations.PowerRatio(battle.Power),
+                Considerations.Progress(estimate),
+                Considerations.ScenarioObjective(context, battle.Target),
+                Considerations.ScenarioBlockedTarget(context, battle.BattleTarget)
+            ]);
         }
 
         private int ScoreSummonBattle(ActionContext context, BattleInfo battle)
@@ -369,11 +349,13 @@ internal sealed partial class WorldAiPlanner
             WorldAiTargetInterestVisitor interestVisitor = new(attitude);
             int interest = battle.Target.Accept(interestVisitor, new WorldAiTargetInterestVisitor.Context(state, context.Stack.OwnerId));
             int distance = context.Stack.Position.GetDistance(battle.TargetPosition);
+            WorldAiEstimator.BattleEstimate estimate = Context.Estimator.EstimateBattle(battle.BattleState);
 
             return UtilityScore.Combine(
             [
                 Considerations.PowerFilter(battle.Power),
                 Considerations.PowerRatio(battle.Power),
+                Considerations.Progress(estimate),
                 Considerations.Proximity(interest, distance),
                 Considerations.ScenarioObjective(context, battle.Target),
                 Considerations.ScenarioBlockedTarget(context, battle.BattleTarget),
@@ -416,7 +398,7 @@ internal sealed partial class WorldAiPlanner
                     Considerations.Victory(estimate),
                     Considerations.TradeExperience(estimate),
                     Considerations.TradeUnits(estimate),
-                    Considerations.LeaderRetained(estimate),
+                    Considerations.LeaderRetained(context, battle, estimate),
                     Considerations.ExperienceScore(estimate),
                     Considerations.ExperienceRetained(estimate),
                     Considerations.HitpointsRetained(estimate),
@@ -449,18 +431,18 @@ internal sealed partial class WorldAiPlanner
                 yield break;
             }
 
-            WorldPathMap? pathMap = Context.Pathfinding.GetPathMap(context.State, stack);
+            WorldPathMap? pathMap = Context.Pathfinding.GetPathMap(context.State, stack, context.AvoidBattles);
 
             if (pathMap is null)
             {
                 yield break;
             }
 
-            IReadOnlyList<WorldAiPathfinding.TargetPath> targetPaths = Context.Pathfinding.GetTargetPaths(context.State, pathMap, targets);
+            IReadOnlyList<WorldAiPathfinding.TargetPath> targetPaths = Context.Pathfinding.GetTargetPaths(context.State, stack, pathMap, targets);
 
             foreach (WorldAiPathfinding.TargetPath targetPath in targetPaths)
             {
-                WorldAiMoveStackCommand moveCommand = new(stack.Id, targetPath.Position);
+                WorldAiMoveStackCommand moveCommand = new(stack.Id, targetPath.Position, context.AvoidBattles);
                 WorldCommandResult moveResult = moveCommand.Execute(context.State, Context.Engine);
 
                 if (!moveResult.Failed)
@@ -484,33 +466,6 @@ internal sealed partial class WorldAiPlanner
         private static TargetArea BlockingArea(ActionContext context)
         {
             return new TargetArea(context.Stack.Position, BlockingRadius);
-        }
-
-        private static bool IsNeutralTarget(WorldState state, WorldAiTarget target)
-        {
-            return target switch
-            {
-                WorldAiTarget.Stack stack => IsNeutralStack(state, stack.StackId),
-                WorldAiTarget.Fortification fortification => IsNeutralFortification(state, fortification.FortificationId),
-                WorldAiTarget.Location or WorldAiTarget.Bag or WorldAiTarget.Site => false
-            };
-        }
-
-        private static bool IsNeutralStack(WorldState state, WorldStackId stackId)
-        {
-            WorldStack stack = state.Stacks[stackId];
-            BattleSideInfo info = WorldBattleSideInfoCalculator.GetInfo(state, stack.OwnerId);
-
-            return info.IsNeutral;
-        }
-
-        private static bool IsNeutralFortification(WorldState state, WorldFortificationId fortificationId)
-        {
-            WorldFortification fortification = state.Fortifications[fortificationId];
-            WorldPlayerId? ownerId = FortificationCalculator.GetOwner(fortification);
-            BattleSideInfo info = WorldBattleSideInfoCalculator.GetInfo(state, ownerId);
-
-            return info.IsNeutral;
         }
 
         private bool IsSummon(WorldStack stack)

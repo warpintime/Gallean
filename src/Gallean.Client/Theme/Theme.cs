@@ -178,6 +178,11 @@ internal static class Theme
         public static Color DecreaseColor { get; } = Color.FromRgb(244, 122, 112);
     }
 
+    public static class UnitDetails
+    {
+        public static Color MaxDamageColor { get; } = Color.FromRgb(176, 98, 88);
+    }
+
     public static class AttackSource
     {
         public static Color WeaponColor { get; } = Color.FromRgb(206, 208, 216);
@@ -279,6 +284,11 @@ internal static class Theme
         public static Color ObjectiveShadowColor { get; } = Color.FromArgb(150, 255, 176, 88);
     }
 
+    public static class VictoryVideo
+    {
+        public static Color BackdropColor { get; } = Color.FromRgb(0, 0, 0);
+    }
+
     public static class TabBar
     {
         public static Color BackgroundColor { get; } = Color.FromRgb(25, 21, 18);
@@ -331,6 +341,8 @@ internal static class Theme
         public static Color HoverBackgroundColor { get; } = Color.FromRgb(58, 46, 32);
         public static Color ShadowColor { get; } = Color.FromArgb(200, 0, 0, 0);
         public static Color BackdropColor { get; } = Color.FromArgb(150, 8, 8, 10);
+        public static Color BackdropFadeColor { get; } = Color.FromArgb(0, 8, 8, 10);
+        public static Color BackdropDenseColor { get; } = Color.FromArgb(235, 8, 8, 10);
     }
 
     public static class Frame
@@ -455,8 +467,8 @@ internal static class Theme
         public static Color ExperienceFillColor { get; } = Color.FromRgb(52, 118, 206);
         public static Color ExperienceTrackColor { get; } = Color.FromRgb(16, 28, 48);
         public static Color ExperienceGainFillColor { get; } = Color.FromRgb(132, 196, 255);
-        public static Color MaximumExperienceFillColor { get; } = Color.FromRgb(166, 120, 62);
-        public static Color MaximumExperienceTrackColor { get; } = Color.FromRgb(44, 30, 16);
+        public static Color MaxExperienceFillColor { get; } = Color.FromRgb(166, 120, 62);
+        public static Color MaxExperienceTrackColor { get; } = Color.FromRgb(44, 30, 16);
         public static Color PendingExperienceFillColor { get; } = Color.FromRgb(220, 168, 60);
         public static Color PendingExperienceTrackColor { get; } = Color.FromRgb(50, 36, 12);
     }
@@ -802,6 +814,13 @@ internal static class Theme
             public static Color HazeColor { get; } = Color.FromRgb(120, 140, 162);
         }
 
+        public static class Snow
+        {
+            public static Color FlakeColor { get; } = Color.FromRgb(244, 248, 253);
+            public static Color DriftColor { get; } = Color.FromRgb(232, 240, 250);
+            public static Color HazeColor { get; } = Color.FromRgb(196, 210, 228);
+        }
+
         public static class Light
         {
             public static Color SunDawnColor { get; } = Color.FromRgb(255, 226, 178);
@@ -829,6 +848,14 @@ internal static class Theme
             public static Color ExhaustedColor { get; } = Color.FromRgb(168, 170, 176);
             public static Color HostileColor { get; } = Color.FromRgb(232, 64, 52);
             public static Color RiotColor { get; } = Color.FromArgb(128, 255, 150, 40);
+            public static Color ObjectColor { get; } = Color.FromRgb(243, 217, 147);
+            public static Color OwnedColor { get; } = Color.FromRgb(116, 176, 255);
+        }
+
+        public static class MapGrid
+        {
+            public static Color LightLineColor { get; } = Color.FromArgb(50, 255, 244, 224);
+            public static Color DarkLineColor { get; } = Color.FromArgb(90, 16, 12, 6);
         }
 
         public static class Reach

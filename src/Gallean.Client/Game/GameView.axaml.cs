@@ -22,6 +22,7 @@ internal sealed partial class GameView : Window
         ScalingChanged += OnScalingChanged;
         PositionChanged += OnPositionChanged;
         Resized += OnResized;
+        Deactivated += OnDeactivated;
     }
 
     private GameViewModel? ViewModel => (GameViewModel?)DataContext;
@@ -76,6 +77,7 @@ internal sealed partial class GameView : Window
         ScalingChanged -= OnScalingChanged;
         PositionChanged -= OnPositionChanged;
         Resized -= OnResized;
+        Deactivated -= OnDeactivated;
 
         base.OnClosed(e);
     }
@@ -182,5 +184,10 @@ internal sealed partial class GameView : Window
 
             assets.SetMaxPixelScale(pixelScale);
         }
+    }
+
+    private void OnDeactivated(object? sender, EventArgs e)
+    {
+        ViewModel?.ShowHints = false;
     }
 }

@@ -63,13 +63,29 @@
       <Setter Property="RenderTransform" Value="translateY(50px)" />
     </Style>
 
-    <Style Selector="Panel.portrait-slot">
+    <Style Selector="Panel.portrait-slot, Panel.portrait-spacer">
       <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Width" Duration="0:0:0.28" Easing="CubicEaseOut" />
+        </Transitions>
+      </Setter>
+    </Style>
+
+    <Style Selector="Panel.portrait-slot">
       <Setter Property="Width" Value="110" />
     </Style>
 
     <Style Selector="Panel.portrait-slot.occupied">
       <Setter Property="Width" Value="250" />
+    </Style>
+
+    <Style Selector="Panel.portrait-spacer">
+      <Setter Property="Width" Value="140" />
+    </Style>
+
+    <Style Selector="Panel.portrait-spacer.occupied">
+      <Setter Property="Width" Value="0" />
     </Style>
 
     <Style Selector="local|OrnamentRule.dialog-divider">
@@ -103,6 +119,10 @@
       <Setter Property="Foreground" Value="{StaticResource ScenarioDialogHistoryObjectBrush}" />
     </Style>
 
+    <Style Selector="TextBlock.dialog-text Run.direction">
+      <Setter Property="Foreground" Value="{StaticResource ScenarioDialogHistorySpeakerBrush}" />
+    </Style>
+
     <Style Selector="ItemsControl.dialog-lines ContentPresenter:nth-last-child(1) TextBlock.dialog-speaker">
       <Setter Property="Foreground" Value="{StaticResource ScenarioDialogSpeakerBrush}" />
       <Setter Property="FontSize" Value="{StaticResource FontSizeMd}" />
@@ -119,6 +139,10 @@
 
     <Style Selector="ItemsControl.dialog-lines ContentPresenter:nth-last-child(1) TextBlock.dialog-text Run.place, ItemsControl.dialog-lines ContentPresenter:nth-last-child(1) TextBlock.dialog-text Run.item">
       <Setter Property="Foreground" Value="{StaticResource ScenarioTextObjectBrush}" />
+    </Style>
+
+    <Style Selector="ItemsControl.dialog-lines ContentPresenter:nth-last-child(1) TextBlock.dialog-text Run.direction">
+      <Setter Property="Foreground" Value="{StaticResource ScenarioDialogHistoryTextBrush}" />
     </Style>
 
     <Style Selector="StackPanel.dialog-line">
@@ -150,11 +174,12 @@
   </UserControl.Styles>
 
   <Panel Background="Transparent" PointerPressed="OnPointerPressed">
-    <Grid HorizontalAlignment="Center" VerticalAlignment="Bottom" RowDefinitions="90,Auto" ColumnDefinitions="Auto,Auto,Auto">
+    <Grid HorizontalAlignment="Center" VerticalAlignment="Bottom" RowDefinitions="90,Auto" ColumnDefinitions="Auto,Auto,Auto,Auto,Auto">
 
-      <Border Grid.Row="1" Grid.ColumnSpan="3" Background="{StaticResource ScenarioDialogBandGradientBrush}" />
+      <Border Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Background="{StaticResource ScenarioDialogBandGradientBrush}" />
 
       <local:OrnamentRule Grid.Row="1"
+                          Grid.Column="1"
                           Grid.ColumnSpan="3"
                           Type="Center"
                           Size="4"
@@ -168,9 +193,10 @@
         </local:OrnamentRule.Effect>
       </local:OrnamentRule>
 
-      <Panel Grid.Column="0" Classes="portrait-slot" Classes.occupied="{Binding LeftPortrait.PortraitKey, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <Panel Grid.Column="0" Classes="portrait-spacer" Classes.occupied="{Binding LeftPortrait.PortraitKey, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <Panel Grid.Column="1" Classes="portrait-slot" Classes.occupied="{Binding LeftPortrait.PortraitKey, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
-      <Grid Grid.Row="1" Grid.Column="1" Width="600" Height="270" Margin="0,32,0,24" RowDefinitions="*,Auto">
+      <Grid Grid.Row="1" Grid.Column="2" Width="600" Height="270" Margin="0,32,0,24" RowDefinitions="*,Auto">
 
         <ScrollViewer x:Name="MessagesScroll"
                       Grid.Row="0"
@@ -218,16 +244,17 @@
 
       </Grid>
 
-      <Panel Grid.Column="2" Classes="portrait-slot" Classes.occupied="{Binding RightPortrait.PortraitKey, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <Panel Grid.Column="3" Classes="portrait-slot" Classes.occupied="{Binding RightPortrait.PortraitKey, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <Panel Grid.Column="4" Classes="portrait-spacer" Classes.occupied="{Binding RightPortrait.PortraitKey, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
-      <local:PointerTiltDecorator Grid.Column="0"
+      <local:PointerTiltDecorator Grid.Column="1"
                                   Classes="event-portrait"
                                   Classes.inactive="{Binding !LeftPortrait.IsActive}"
                                   IsVisible="{Binding LeftPortrait.PortraitKey, Converter={x:Static ObjectConverters.IsNotNull}}">
         <ContentControl Content="{Binding LeftPortrait.PortraitKey}" />
       </local:PointerTiltDecorator>
 
-      <local:PointerTiltDecorator Grid.Column="2"
+      <local:PointerTiltDecorator Grid.Column="3"
                                   Classes="event-portrait"
                                   Classes.inactive="{Binding !RightPortrait.IsActive}"
                                   local:PortraitScope.IsFacingLeft="True"

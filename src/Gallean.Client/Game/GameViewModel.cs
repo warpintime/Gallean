@@ -86,6 +86,9 @@ internal sealed partial class GameViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial Language Language { get; private set; }
 
+    [ObservableProperty]
+    public partial bool ShowHints { get; set; }
+
     public bool IsWindowed
     {
         get => Settings.Windowed;
@@ -106,7 +109,10 @@ internal sealed partial class GameViewModel : ObservableObject, IDisposable
                     Settings.MovementSpeed,
                     Settings.InterfaceLanguage,
                     Settings.AudioLanguage,
-                    Settings.BattlePosition));
+                    Settings.BattlePosition,
+                    Settings.ReachHighlight,
+                    Settings.AllowPathBattles,
+                    Settings.MapGrid));
             }
         }
     }
@@ -163,7 +169,7 @@ internal sealed partial class GameViewModel : ObservableObject, IDisposable
         }
     }
 
-    public async Task<BattleScreenViewModel?> ShowBattleAsync(WorldScreenViewModel worldScreen)
+    public async Task<BattleScreenViewModel?> ShowBattleAsync(WorldScreenViewModel worldScreen, MusicQueue musicQueue)
     {
         GameModel gameModel = worldScreen.GameModel;
         BattleModel? battle = gameModel.ActiveBattle;
@@ -173,7 +179,7 @@ internal sealed partial class GameViewModel : ObservableObject, IDisposable
         BattleScreenViewModel? screen = null;
         try
         {
-            screen = new BattleScreenViewModel(gameModel, battle, this, assets, AssetPreloader, random);
+            screen = new BattleScreenViewModel(gameModel, battle, this, assets, AssetPreloader, musicQueue, random);
 
             await screen.LoadAsync();
 
@@ -727,6 +733,36 @@ internal sealed partial class GameViewModel : ObservableObject, IDisposable
         AssetAnimationKey key = new AssetAnimationKey.BriefingVideo(new ScenarioId(gameModel.ScenarioId));
 
         if (assets.GetOptionalAnimationMetadata(key) is not null)
+        {
+            return key;
+        }
+        else
+        {
+            return null;
+        }
+    }
+
+    public void OpenGameEndedScreen(GameEndedScreenViewModel gameEnded, ScenarioId scenarioId)
+    {
+        AssetAnimationKey video = new AssetAnimationKey.VictoryVideo(scenarioId);
+
+        if (gameEnded.IsVictory && assets.GetOptionalAnimationMetadata(video) is not null)
+        {
+            AssetSoundKey? voice = TryGetVictoryVoice(scenarioId);
+
+            OpenScreen(new VictoryVideoScreenViewModel(video, voice, audioPlayer, gameEnded));
+        }
+        else
+        {
+            OpenScreen(gameEnded);
+        }
+    }
+
+    private AssetSoundKey? TryGetVictoryVoice(ScenarioId scenarioId)
+    {
+        AssetSoundKey key = new AssetSoundKey.VictoryVoice(scenarioId);
+
+        if (assets.GetOptionalStream(key) is not null)
         {
             return key;
         }

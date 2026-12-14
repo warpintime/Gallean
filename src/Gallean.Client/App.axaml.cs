@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
@@ -123,10 +124,11 @@ internal sealed class App(ILog log, GCMemoryInfo memoryInfo) : Application
         await gameViewModel.ShowMainMenuCommand.ExecuteAsync(null);
 
         UpdateInfo? latestUpdate = await updateGetLatestTask;
+        ImmutableArray<AssetPackFeatureType> missingAssetPackFeatures = AssetPackFeatures.GetMissing(assetProvider);
 
-        if (latestUpdate is not null && latestUpdate.Version > clientVersion)
+        if (gameViewModel.TopScreen is MainMenuScreenViewModel)
         {
-            if (gameViewModel.TopScreen is MainMenuScreenViewModel)
+            if (latestUpdate is not null && latestUpdate.Version > clientVersion)
             {
                 gameViewModel.OpenScreen(new UpdatePromptViewModel(
                     latestUpdate,
@@ -135,6 +137,10 @@ internal sealed class App(ILog log, GCMemoryInfo memoryInfo) : Application
                     updateInstaller,
                     () => RestartProcess(host, processPath),
                     log));
+            }
+            else if (!missingAssetPackFeatures.IsEmpty)
+            {
+                gameViewModel.OpenScreen(new AssetPackFeaturesPromptViewModel(missingAssetPackFeatures));
             }
         }
     }
@@ -151,7 +157,7 @@ internal sealed class App(ILog log, GCMemoryInfo memoryInfo) : Application
         if (processPath is not null)
         {
             string[] args = host.Lifetime is IClassicDesktopStyleApplicationLifetime desktop ? desktop.Args ?? [] : [];
-            Process.StartAndForget(processPath, args);
+            using Process process = Process.Start(processPath, args);
         }
 
         host.Shutdown();

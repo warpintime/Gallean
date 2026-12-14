@@ -7,7 +7,7 @@ public interface IWorldEventVisitor<in TContext, out TResult>
     TResult Visit(WorldAllianceStartedEvent ev, TContext context);
     TResult Visit(WorldAllianceEndedEvent ev, TContext context);
     TResult Visit(WorldBagPickedUpEvent ev, TContext context);
-    TResult Visit(WorldItemDroppedEvent ev, TContext context);
+    TResult Visit(WorldItemsDroppedEvent ev, TContext context);
     TResult Visit(WorldBuildingConstructedEvent ev, TContext context);
     TResult Visit(WorldCityBribedEvent ev, TContext context);
     TResult Visit(WorldCityRiotStartedEvent ev, TContext context);
@@ -24,9 +24,12 @@ public interface IWorldEventVisitor<in TContext, out TResult>
     TResult Visit(WorldFortificationCapturingEvent ev, TContext context);
     TResult Visit(WorldFortificationCapturedEvent ev, TContext context);
     TResult Visit(WorldFortificationPoisonedEvent ev, TContext context);
+    TResult Visit(WorldFortificationBattleEndingEvent ev, TContext context);
     TResult Visit(WorldFortificationBattleEndedEvent ev, TContext context);
     TResult Visit(WorldGameResumedEvent ev, TContext context);
     TResult Visit(WorldInventoryItemTransferredEvent ev, TContext context);
+    TResult Visit(WorldInventoryTransferredEvent ev, TContext context);
+    TResult Visit(WorldInventoryReorderedEvent ev, TContext context);
     TResult Visit(WorldItemEquippedEvent ev, TContext context);
     TResult Visit(WorldItemsReceivedEvent ev, TContext context);
     TResult Visit(WorldItemPurchasedEvent ev, TContext context);
@@ -52,6 +55,7 @@ public interface IWorldEventVisitor<in TContext, out TResult>
     TResult Visit(WorldRoundEndedEvent ev, TContext context);
     TResult Visit(WorldScenarioEndedEvent ev, TContext context);
     TResult Visit(WorldScenarioPopupEvent ev, TContext context);
+    TResult Visit(WorldScenarioUnfogEvent ev, TContext context);
     TResult Visit(WorldScenarioEventTriggeringEvent ev, TContext context);
     TResult Visit(WorldScenarioEventTriggeredEvent ev, TContext context);
     TResult Visit(WorldScenarioCheckEvent ev, TContext context);
@@ -67,9 +71,11 @@ public interface IWorldEventVisitor<in TContext, out TResult>
     TResult Visit(WorldSpellsReceivedEvent ev, TContext context);
     TResult Visit(WorldSpellStolenEvent ev, TContext context);
     TResult Visit(WorldSpyAddedEvent ev, TContext context);
+    TResult Visit(WorldSpyDiscoveredEvent ev, TContext context);
     TResult Visit(WorldSpyRemovedEvent ev, TContext context);
     TResult Visit(WorldStackAutoFittedEvent ev, TContext context);
     TResult Visit(WorldStackBattleStartedEvent ev, TContext context);
+    TResult Visit(WorldStackBattleEndingEvent ev, TContext context);
     TResult Visit(WorldStackBattleEndedEvent ev, TContext context);
     TResult Visit(WorldStackCreatedEvent ev, TContext context);
     TResult Visit(WorldStackDestroyedEvent ev, TContext context);
@@ -104,4 +110,5 @@ public interface IWorldEventVisitor<in TContext, out TResult>
     TResult Visit(WorldUnitResurrectedEvent ev, TContext context);
     TResult Visit(WorldUnitTransferredEvent ev, TContext context);
     TResult Visit(WorldUnitTypeLockedEvent ev, TContext context);
+    TResult Visit(WorldUnitUpgradedEvent ev, TContext context);
 }

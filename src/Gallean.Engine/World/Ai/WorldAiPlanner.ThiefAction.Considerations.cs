@@ -9,7 +9,7 @@ internal sealed partial class WorldAiPlanner
             private const int MaxInterest = 200;
             private const int MaxPriority = 6;
             private const int ChanceMax = 100;
-            private const int MinimumSuccessChance = 50;
+            private const int MinSuccessChance = 50;
             private const int SpyValue = MaxScore / 100;
             private const int AssassinateValue = MaxScore / 2;
             private const int RiotValue = MaxScore / 2;
@@ -23,7 +23,7 @@ internal sealed partial class WorldAiPlanner
 
             public static UtilityScore.Consideration SuccessChance(int chance)
             {
-                if (chance < MinimumSuccessChance)
+                if (chance < MinSuccessChance)
                 {
                     return UtilityScore.None;
                 }
@@ -31,6 +31,13 @@ internal sealed partial class WorldAiPlanner
                 {
                     return UtilityScore.Ratio(chance, ChanceMax);
                 }
+            }
+
+            public static UtilityScore.Consideration TradeValue(int chance, UtilityScore.Consideration value, int thiefValue)
+            {
+                UtilityScore.Consideration loss = UtilityScore.Ratio(thiefValue, GoldMaxValue);
+
+                return UtilityScore.InverseRatio((ChanceMax - chance) * loss.Score, chance * value.Score);
             }
 
             public static UtilityScore.Consideration Difficulty(WorldThiefActionType type, WorldDifficulty difficulty, GlobalVariables globals)

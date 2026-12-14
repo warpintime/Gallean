@@ -252,6 +252,16 @@ internal sealed partial class WorldEventQueue
             WorldPosition Position,
             WorldPlayerId PlayerId) : Animated(State)
         {
+            public override Entry? TryExtend(EngineStep<WorldState, WorldEvent> step)
+            {
+                return step.Event switch
+                {
+                    WorldFogRevealedEvent data when data.PlayerId == PlayerId => this with { State = step.NewState },
+                    WorldFogConcealedEvent data when data.PlayerId == PlayerId => this with { State = step.NewState },
+                    _ => null
+                };
+            }
+
             public override WorldAnimationState CreateAnimation(IGameDefinitionProvider definitions, WorldVisibility visibility, GameSettings settings)
             {
                 return new WorldAnimationState.Pause(PauseDurationDefault);
@@ -280,6 +290,7 @@ internal sealed partial class WorldEventQueue
 
                 return step.Event switch
                 {
+                    WorldFogRevealedEvent data when data.PlayerId == CasterId => this with { State = step.NewState },
                     WorldStackCreatedEvent data when data.Stack.Position.GetDistance(Position) <= Radius => this with
                     {
                         State = step.NewState,
@@ -412,6 +423,17 @@ internal sealed partial class WorldEventQueue
             public override WorldEventFocus GetFocus()
             {
                 return new WorldEventFocus(Position, PlayerId);
+            }
+        }
+
+        public sealed record SpyDiscovery(
+            WorldState State,
+            WorldPlayerId PlayerId,
+            WorldPlayerId TargetPlayerId) : Entry(State)
+        {
+            public override WorldEventFocus? GetFocus()
+            {
+                return null;
             }
         }
 

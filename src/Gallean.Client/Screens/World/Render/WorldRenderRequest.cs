@@ -8,7 +8,10 @@ internal sealed record WorldRenderRequest(
     WorldCursor Cursor,
     bool FogEnabled,
     WorldAnimationState? Animation,
-    bool IsPlayingEvent)
+    bool IsPlayingEvent,
+    bool ReachHighlightEnabled,
+    bool MapGridEnabled,
+    bool ObjectHighlightEnabled)
 {
     public bool Equals(WorldRenderRequest? other)
     {
@@ -27,7 +30,10 @@ internal sealed record WorldRenderRequest(
                Cursor == other.Cursor &&
                FogEnabled == other.FogEnabled &&
                Animation == other.Animation &&
-               IsPlayingEvent == other.IsPlayingEvent;
+               IsPlayingEvent == other.IsPlayingEvent &&
+               ReachHighlightEnabled == other.ReachHighlightEnabled &&
+               MapGridEnabled == other.MapGridEnabled &&
+               ObjectHighlightEnabled == other.ObjectHighlightEnabled;
     }
 
     public override int GetHashCode()
@@ -40,6 +46,9 @@ internal sealed record WorldRenderRequest(
         hash.Add(FogEnabled);
         hash.Add(Animation);
         hash.Add(IsPlayingEvent);
+        hash.Add(ReachHighlightEnabled);
+        hash.Add(MapGridEnabled);
+        hash.Add(ObjectHighlightEnabled);
 
         return hash.ToHashCode();
     }

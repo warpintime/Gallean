@@ -1,0 +1,70 @@
+uniform shader thickness;
+uniform shader source;
+
+uniform float2 foot;
+uniform float height;
+
+const int SampleCount = 6;
+const float EdgeWidth = 10.0;
+const float EdgeTapSpacing = EdgeWidth / 1.5;
+
+float density(float altitude) {
+    float relative = clamp(altitude / height, 0.0, 1.0);
+
+    return 1.0 - smoothstep(0.0, 1.0, relative);
+}
+
+float3 tapWeights(float offset) {
+    return float3(
+        0.5 * (0.5 - offset) * (0.5 - offset),
+        0.75 - (offset * offset),
+        0.5 * (0.5 + offset) * (0.5 + offset));
+}
+
+float tapCoverage(float2 coord, float2 origin) {
+    float2 position = (coord - origin) / EdgeTapSpacing;
+    float2 center = floor(position + 0.5);
+    float3 columnWeights = tapWeights(position.x - center.x);
+    float3 rowWeights = tapWeights(position.y - center.y);
+    float sum = 0.0;
+
+    for (int row = 0; row < 3; row++) {
+        for (int column = 0; column < 3; column++) {
+            float2 tap = origin + ((center + float2(float(column), float(row)) - 1.0) * EdgeTapSpacing);
+
+            sum += columnWeights[column] * rowWeights[row] * float(source.eval(tap).a);
+        }
+    }
+
+    return sum;
+}
+
+float interior(float2 coord) {
+    float sum = tapCoverage(coord, foot) + tapCoverage(coord, foot + float2(0.5 * EdgeTapSpacing));
+
+    return smoothstep(0.5, 1.0, sum / 2.0);
+}
+
+half4 main(float2 coord) {
+    float coverage = float(source.eval(coord).a);
+    float altitude = max(foot.y - coord.y, 0.0);
+
+    if (coverage <= 0.0 || altitude >= height) {
+        return half4(0.0);
+    }
+
+    float depth = 0.0;
+    float weight = 0.0;
+
+    for (int index = 0; index < SampleCount; index++) {
+        float reach = (float(index) + 0.5) / float(SampleCount) * height;
+
+        depth += float(thickness.eval(float2(coord.x, foot.y + reach)).r) * density(reach + altitude);
+        weight += density(reach);
+    }
+
+    float front = depth / weight;
+    float backdrop = float(thickness.eval(coord).r) * density(altitude);
+
+    return half4(half(mix(backdrop, front, interior(coord))));
+}

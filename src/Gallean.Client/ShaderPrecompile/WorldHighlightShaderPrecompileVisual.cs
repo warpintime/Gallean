@@ -19,17 +19,25 @@ internal sealed class WorldHighlightShaderPrecompileVisual : AbstractShaderPreco
         WorldHighlightShaderProgram program = new();
         SKRect area = SKRect.Create((float)Extent, (float)Extent);
 
-        using SKPictureRecorder recorder = new();
+        SKImageInfo info = new((int)Extent, (int)Extent, SKImageInfo.PlatformColorType, SKAlphaType.Premul);
+        GRRecordingContext? recordingContext = canvas.Context;
+
+        using SKSurface surface = recordingContext is not null ? SKSurface.Create(recordingContext, true, info) : SKSurface.Create(info);
         using SKPaint bodyPaint = SkiaHelpers.MakeImagePaint();
 
-        SKCanvas bodyCanvas = recorder.BeginRecording(area);
-        bodyCanvas.DrawRect(area, bodyPaint);
+        surface.Canvas.DrawRect(area, bodyPaint);
 
-        using SKPicture picture = recorder.EndRecording();
-        using SKShader body = picture.ToShader(SKShaderTileMode.Decal, SKShaderTileMode.Decal, SKFilterMode.Linear, SKMatrix.Identity, area);
+        using SKImage image = surface.Snapshot();
+        using SKImageFilter blurFilter = SKImageFilter.CreateBlur(2.0f, 2.0f);
+        using SKPaint blurPaint = new() { ImageFilter = blurFilter };
+
+        surface.Canvas.DrawImage(image, 0, 0, RenderSamplingOptions.Linear, blurPaint);
+
+        using SKShader body = image.ToShader(SKShaderTileMode.Decal, SKShaderTileMode.Decal, RenderSamplingOptions.Linear);
         using WorldHighlightShaderProgram.Editor editor = program.Edit();
 
         editor.SetBody(body);
+        editor.SetBodyBlur(body);
 
         using SKShader shader = editor.Build();
         using SKPaint paint = new() { Shader = shader };

@@ -11,26 +11,36 @@ public sealed class ClientTextIndexTests
             .ToList();
 
         Assert.That(settings, Is.EquivalentTo([
+            "Allow battles on the path",
+            "Ctrl",
+            "Hold",
+            "to alternate",
             "Audio",
-            "Autosave limit",
-            "Autosave interval",
-            "Battle position",
-            "Battle speed",
+            "Autosave",
+            "Battle",
             "Close",
             "Display",
+            "F11",
             "Sound effects",
             "Game",
+            "Highlight where the selected party can move.",
             "Interface",
             "Interface size",
+            "Interval",
             "Language",
+            "Limit",
             "Lock cursor to window",
-            "Movement speed",
+            "Map",
+            "Map grid",
             "Music",
+            "Reach highlight",
             "Render resolution",
             "Settings",
+            "Show a grid over the map.",
             "Sound and music",
-            "The side of the battlefield your units stand on.",
-            "Windowed mode (F11)"
+            "Speed",
+            "When this option is off, you will not be allowed to make a path that leads to a battle. This can prevent you from reaching certain locations.",
+            "Windowed mode"
         ]));
     }
 

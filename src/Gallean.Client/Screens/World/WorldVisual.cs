@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
@@ -38,6 +39,7 @@ internal sealed partial class WorldVisual : AbstractAnimatedVisual
     private int lastFrameIndex = -1;
     private long lastFrameTimestamp;
     private WorldRenderState? lastWorldState;
+    private IAudioPlayback? animationSound;
 
     static WorldVisual()
     {
@@ -99,6 +101,8 @@ internal sealed partial class WorldVisual : AbstractAnimatedVisual
         WorldScreenViewModel viewModel = ViewModel;
         viewModel.CameraFocusRequested += OnCameraFocusRequested;
         cleanup.Add(new ActionDisposable(() => viewModel.CameraFocusRequested -= OnCameraFocusRequested));
+        viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        cleanup.Add(new ActionDisposable(() => viewModel.PropertyChanged -= OnViewModelPropertyChanged));
 
         UpdateCameraBounds();
 
@@ -150,7 +154,9 @@ internal sealed partial class WorldVisual : AbstractAnimatedVisual
 
     private void OnTopLevelPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (ViewModel.FastForwardCommand.CanExecute(null))
+        PointerPoint point = e.GetCurrentPoint(this);
+
+        if (point.Properties.IsLeftButtonPressed && ViewModel.FastForwardCommand.CanExecute(null))
         {
             ViewModel.FastForwardCommand.Execute(null);
         }
@@ -175,6 +181,12 @@ internal sealed partial class WorldVisual : AbstractAnimatedVisual
 
                 e.Handled = true;
             }
+            else if (GetHotkeyStackAction(e.Key, e.KeyModifiers) is { } matches)
+            {
+                ActivateStackAction(matches);
+
+                e.Handled = true;
+            }
         }
     }
 
@@ -187,6 +199,22 @@ internal sealed partial class WorldVisual : AbstractAnimatedVisual
             if (ViewModel.SelectStackItemCommand.CanExecute(stackId))
             {
                 ViewModel.SelectStackItemCommand.Execute(stackId);
+            }
+        }
+    }
+
+    private void ActivateStackAction(Func<WorldStackAction, bool> matches)
+    {
+        WorldStackActionsViewModel? actions = ViewModel.StackActions;
+
+        if (actions is not null)
+        {
+            foreach (WorldStackActionItemViewModel item in actions.Items)
+            {
+                if (matches(item.Action) && ViewModel.ActivateStackActionCommand.CanExecute(item.Action))
+                {
+                    ViewModel.ActivateStackActionCommand.Execute(item.Action);
+                }
             }
         }
     }
@@ -211,6 +239,19 @@ internal sealed partial class WorldVisual : AbstractAnimatedVisual
         };
     }
 
+    private static Func<WorldStackAction, bool>? GetHotkeyStackAction(Key key, KeyModifiers modifiers)
+    {
+        return (key, modifiers) switch
+        {
+            (Key.X, KeyModifiers.None) => action => action is WorldStackAction.Exchange,
+            (Key.L, KeyModifiers.None) => action => action is WorldStackAction.LearnAbility,
+            (Key.I, KeyModifiers.None) => action => action is WorldStackAction.SpellItems,
+            (Key.R, KeyModifiers.None) => action => action is WorldStackAction.CreateRod,
+            (Key.R, KeyModifiers.Shift) => action => action is WorldStackAction.DestroyRod,
+            _ => null
+        };
+    }
+
     private static int? GetHotkeyStackIndex(Key key, KeyModifiers modifiers)
     {
         return (key, modifiers) switch
@@ -226,12 +267,22 @@ internal sealed partial class WorldVisual : AbstractAnimatedVisual
 
     private void OnTopLevelKeyDown(object? sender, KeyEventArgs e)
     {
-        pressedKeys.Add(e.Key);
+        if (ViewModel.IsActive)
+        {
+            pressedKeys.Add(e.Key);
+            UpdateAlternatePathing();
+        }
     }
 
     private void OnTopLevelKeyUp(object? sender, KeyEventArgs e)
     {
         pressedKeys.Remove(e.Key);
+        UpdateAlternatePathing();
+    }
+
+    private void UpdateAlternatePathing()
+    {
+        ViewModel.UpdateAlternatePathing(pressedKeys.Contains(Key.LeftCtrl) || pressedKeys.Contains(Key.RightCtrl));
     }
 
     private void OnLostFocus(object? sender, RoutedEventArgs e)
@@ -244,12 +295,21 @@ internal sealed partial class WorldVisual : AbstractAnimatedVisual
         ReleaseInput();
     }
 
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(WorldScreenViewModel.IsActive) && !ViewModel.IsActive)
+        {
+            ReleaseInput();
+        }
+    }
+
     private void ReleaseInput()
     {
         pressedKeys.Clear();
         scrollHelper.HandleInputReleased();
         panAnchor = null;
 
+        ViewModel.UpdateAlternatePathing(false);
         ViewModel.HidePositionInfo();
     }
 
@@ -281,19 +341,12 @@ internal sealed partial class WorldVisual : AbstractAnimatedVisual
 
         if (point.Properties.IsRightButtonPressed)
         {
-            if (ViewModel.CancelSelectedActionCommand.CanExecute(null))
-            {
-                ViewModel.CancelSelectedActionCommand.Execute(null);
-            }
-            else
-            {
-                ViewModel.ShowPositionInfo(WorldTransform.FromWorldPoint(worldPoint), hitPosition);
-            }
-
+            ViewModel.HandleMapRightClick(WorldTransform.FromWorldPoint(worldPoint), hitPosition);
             e.Handled = true;
         }
         else if (point.Properties.IsLeftButtonPressed)
         {
+            ViewModel.UpdateAlternatePathing(e.KeyModifiers.HasFlag(KeyModifiers.Control));
             ViewModel.HandleMapClickAsync(WorldTransform.FromWorldPoint(worldPoint), hitPosition, e.ClickCount).FileAndForget();
         }
         else if (point.Properties.IsMiddleButtonPressed)
@@ -477,6 +530,9 @@ internal sealed partial class WorldVisual : AbstractAnimatedVisual
             {
                 if (animationPlayback.TryComplete(now))
                 {
+                    animationSound?.Stop();
+                    animationSound = null;
+
                     ViewModel.CompleteAnimation();
                 }
             }
@@ -682,7 +738,12 @@ internal sealed partial class WorldVisual : AbstractAnimatedVisual
         {
             if (animation.Accept(WorldAnimationSoundVisitor.Instance, Empty.Value) is { } soundKey)
             {
-                Audio.PlaySound(soundKey);
+                IAudioPlayback? playback = Audio.PlaySound(soundKey);
+
+                if (animation.StopsSoundOnCompletion)
+                {
+                    animationSound = playback;
+                }
             }
         }
     }

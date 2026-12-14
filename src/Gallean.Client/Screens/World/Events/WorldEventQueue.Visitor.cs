@@ -87,14 +87,18 @@ internal sealed partial class WorldEventQueue
 
     Empty IWorldEventVisitor<EngineStep<WorldState, WorldEvent>, Empty>.Visit(WorldStackBattleStartedEvent ev, EngineStep<WorldState, WorldEvent> step)
     {
-        queue.Add(new Entry.Battle(step.NewState, ev.AttackerStackId, ev.Position));
+        WorldStack defender = step.NewState.Stacks[ev.DefenderStackId];
+
+        AddBattle(step.NewState, ev.AttackerStackId, ev.Position, defender.OwnerId);
 
         return Empty.Value;
     }
 
     Empty IWorldEventVisitor<EngineStep<WorldState, WorldEvent>, Empty>.Visit(WorldFortificationBattleStartedEvent ev, EngineStep<WorldState, WorldEvent> step)
     {
-        queue.Add(new Entry.Battle(step.NewState, ev.AttackerStackId, ev.Position));
+        WorldFortification defender = step.NewState.Fortifications[ev.DefenderFortificationId];
+
+        AddBattle(step.NewState, ev.AttackerStackId, ev.Position, defender.Owner);
 
         return Empty.Value;
     }
@@ -152,13 +156,18 @@ internal sealed partial class WorldEventQueue
         return Empty.Value;
     }
 
-    Empty IWorldEventVisitor<EngineStep<WorldState, WorldEvent>, Empty>.Visit(WorldItemDroppedEvent ev, EngineStep<WorldState, WorldEvent> step)
+    Empty IWorldEventVisitor<EngineStep<WorldState, WorldEvent>, Empty>.Visit(WorldItemsDroppedEvent ev, EngineStep<WorldState, WorldEvent> step)
     {
         if (step.NewState.Stacks.TryGetValue(ev.StackId, out WorldStack? stack))
         {
             queue.Add(new Entry.Pause(step.NewState, stack.Position, stack.OwnerId, PauseDurationDefault));
         }
 
+        return Empty.Value;
+    }
+
+    Empty IWorldEventVisitor<EngineStep<WorldState, WorldEvent>, Empty>.Visit(WorldFortificationBattleEndingEvent ev, EngineStep<WorldState, WorldEvent> step)
+    {
         return Empty.Value;
     }
 
@@ -193,6 +202,11 @@ internal sealed partial class WorldEventQueue
     }
 
     Empty IWorldEventVisitor<EngineStep<WorldState, WorldEvent>, Empty>.Visit(WorldTurnResourcesGeneratedEvent ev, EngineStep<WorldState, WorldEvent> step)
+    {
+        return Empty.Value;
+    }
+
+    Empty IWorldEventVisitor<EngineStep<WorldState, WorldEvent>, Empty>.Visit(WorldStackBattleEndingEvent ev, EngineStep<WorldState, WorldEvent> step)
     {
         return Empty.Value;
     }
@@ -333,6 +347,11 @@ internal sealed partial class WorldEventQueue
         return Empty.Value;
     }
 
+    Empty IWorldEventVisitor<EngineStep<WorldState, WorldEvent>, Empty>.Visit(WorldUnitUpgradedEvent ev, EngineStep<WorldState, WorldEvent> step)
+    {
+        return Empty.Value;
+    }
+
     Empty IWorldEventVisitor<EngineStep<WorldState, WorldEvent>, Empty>.Visit(WorldUnitTypeLockedEvent ev, EngineStep<WorldState, WorldEvent> step)
     {
         return Empty.Value;
@@ -438,6 +457,16 @@ internal sealed partial class WorldEventQueue
         return Empty.Value;
     }
 
+    Empty IWorldEventVisitor<EngineStep<WorldState, WorldEvent>, Empty>.Visit(WorldInventoryTransferredEvent ev, EngineStep<WorldState, WorldEvent> step)
+    {
+        return Empty.Value;
+    }
+
+    Empty IWorldEventVisitor<EngineStep<WorldState, WorldEvent>, Empty>.Visit(WorldInventoryReorderedEvent ev, EngineStep<WorldState, WorldEvent> step)
+    {
+        return Empty.Value;
+    }
+
     Empty IWorldEventVisitor<EngineStep<WorldState, WorldEvent>, Empty>.Visit(WorldMercenaryPurchasedEvent ev, EngineStep<WorldState, WorldEvent> step)
     {
         return Empty.Value;
@@ -478,19 +507,6 @@ internal sealed partial class WorldEventQueue
             queue.Add(new Entry.ObjectiveChange(step.NewState, textId));
         }
 
-        foreach (ScenarioEventEffect effect in definition.Effects)
-        {
-            if (effect is ScenarioEventUnfogEffect { Reveal: true } unfog)
-            {
-                ScenarioLocationDefinition location = scenario.GetLocation(unfog.Location);
-
-                foreach (WorldPlayerId playerId in unfog.Players)
-                {
-                    queue.Add(new Entry.Unfog(step.NewState, location.Position, playerId));
-                }
-            }
-        }
-
         return Empty.Value;
     }
 
@@ -512,6 +528,15 @@ internal sealed partial class WorldEventQueue
         }
 
         queue.Add(new Entry.ScenarioPopup(step.NewState, [step.NewState.ScenarioState.Messages[^1]]));
+
+        return Empty.Value;
+    }
+
+    Empty IWorldEventVisitor<EngineStep<WorldState, WorldEvent>, Empty>.Visit(WorldScenarioUnfogEvent ev, EngineStep<WorldState, WorldEvent> step)
+    {
+        ScenarioLocationDefinition location = scenario.GetLocation(ev.Location);
+
+        queue.Add(new Entry.Unfog(step.NewState, location.Position, ev.PlayerId));
 
         return Empty.Value;
     }
@@ -562,6 +587,13 @@ internal sealed partial class WorldEventQueue
 
     Empty IWorldEventVisitor<EngineStep<WorldState, WorldEvent>, Empty>.Visit(WorldSpyAddedEvent ev, EngineStep<WorldState, WorldEvent> step)
     {
+        return Empty.Value;
+    }
+
+    Empty IWorldEventVisitor<EngineStep<WorldState, WorldEvent>, Empty>.Visit(WorldSpyDiscoveredEvent ev, EngineStep<WorldState, WorldEvent> step)
+    {
+        queue.Add(new Entry.SpyDiscovery(step.NewState, ev.PlayerId, ev.TargetPlayerId));
+
         return Empty.Value;
     }
 
@@ -763,6 +795,18 @@ internal sealed partial class WorldEventQueue
         {
             queue.Add(new Entry.HotseatTurn(state, playerId));
         }
+    }
+
+    private void AddBattle(WorldState state, WorldStackId attackerStackId, WorldPosition position, WorldPlayerId? defenderId)
+    {
+        WorldPlayer turnPlayer = state.Players[state.TurnInfo.CurrentPlayerId];
+
+        if (turnPlayer.IsAi && defenderId is not null && !state.Players[defenderId.Value].IsAi)
+        {
+            AddHotseatTurn(state, defenderId.Value);
+        }
+
+        queue.Add(new Entry.Battle(state, attackerStackId, position));
     }
 
     private void AddTurnPrompts(WorldState state, WorldPlayerId playerId)

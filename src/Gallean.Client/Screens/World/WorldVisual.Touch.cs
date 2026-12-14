@@ -163,7 +163,7 @@ internal sealed partial class WorldVisual
             Point worldPoint = camera.ScreenToWorld(start);
             WorldPosition? hitPosition = HitTestWorld(worldPoint);
 
-            ViewModel.ShowPositionInfo(WorldTransform.FromWorldPoint(worldPoint), hitPosition);
+            ViewModel.HandleMapRightClick(WorldTransform.FromWorldPoint(worldPoint), hitPosition);
             touchInfoShown = true;
             e.Handled = true;
         }

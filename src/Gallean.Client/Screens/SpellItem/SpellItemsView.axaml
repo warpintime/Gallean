@@ -7,6 +7,7 @@
 
   <UserControl.KeyBindings>
     <KeyBinding Gesture="S" Command="{Binding CloseCommand}" />
+    <KeyBinding Gesture="I" Command="{Binding CloseCommand}" />
   </UserControl.KeyBindings>
 
   <UserControl.Styles>
@@ -116,11 +117,16 @@
                IsOpen="{Binding IsSelected}">
           <local:ModalFrameDecorator Width="340" Background="{StaticResource ModalAccentBodyGradientBrush}">
             <StackPanel Margin="18,16,18,18" Spacing="10">
-              <local:PriceButton Classes="pill"
-                                 local:PlateChrome.TextureSeed="1"
-                                 Content="{local:Text 'Cast'}"
-                                 Status="{Binding Status}"
-                                 Command="{Binding #Screen.((local:SpellItemsViewModel)DataContext).UseSelectedCommand}" />
+              <Border Margin="-18,-16,-18,-10"
+                      Padding="18,16,18,10"
+                      Background="Transparent"
+                      PointerPressed="OnActionZonePointerPressed">
+                <local:PriceButton Classes="pill"
+                                   local:PlateChrome.TextureSeed="1"
+                                   Content="{local:Text 'Cast'}"
+                                   Status="{Binding Status}"
+                                   Command="{Binding #Screen.((local:SpellItemsViewModel)DataContext).UseSelectedCommand}" />
+              </Border>
               <ContentControl Content="{Binding Status}"
                               Classes="caption"
                               HorizontalAlignment="Center"
@@ -176,7 +182,7 @@
   </UserControl.Resources>
 
   <Border Background="{StaticResource ModalBackdropBrush}" local:Backdrop.CloseCommand="{Binding CloseCommand}">
-    <local:ModalPanel Width="560"
+    <local:ModalPanel Width="580"
                       MaxHeight="640"
                       Title="{local:Text 'Scrolls and staffs'}"
                       InitialFocus="{Binding #CloseButton}"

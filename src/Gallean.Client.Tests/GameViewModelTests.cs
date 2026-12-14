@@ -62,9 +62,11 @@ public sealed class GameViewModelTests
         public float SoundVolume { get; set; }
         public float MusicVolume { get; set; }
 
-        public void PlaySound(AssetSoundKey key)
+        public IAudioPlayback? PlaySound(AssetSoundKey key)
         {
             Actions.Add($"Sound:{key.CanonicalId}");
+
+            return null;
         }
 
         public IMusicPlayback? PlayMusic(MusicQueue queue, MusicPosition position)
@@ -178,9 +180,9 @@ public sealed class GameViewModelTests
         Assert.That(world.ObjectiveText, Is.EqualTo("Destroy Hubert de Lalye"));
         Assert.That(world.Status.TurnText, Is.EqualTo("Turn 2"));
 
-        gameViewModel.UpdateSettings(GameSettings.Create(100, 100, false, 100, 5, 10, BattleSpeed.Normal, UiSize.Normal, true, MovementSpeed.Normal, Language.Russian, null, BattlePosition.Left));
+        gameViewModel.UpdateSettings(GameSettings.Create(100, 100, false, 100, 5, 10, BattleSpeed.Normal, UiSize.Normal, true, MovementSpeed.Normal, Language.Russian, null, BattlePosition.Left, true, true, false));
 
-        Assert.That(settingsSource.Current, Is.EqualTo(GameSettings.Create(100, 100, false, 100, 5, 10, BattleSpeed.Normal, UiSize.Normal, true, MovementSpeed.Normal, Language.Russian, null, BattlePosition.Left)));
+        Assert.That(settingsSource.Current, Is.EqualTo(GameSettings.Create(100, 100, false, 100, 5, 10, BattleSpeed.Normal, UiSize.Normal, true, MovementSpeed.Normal, Language.Russian, null, BattlePosition.Left, true, true, false)));
         Assert.That(gameViewModel.Language, Is.EqualTo(Language.Russian));
         Assert.That(world.GameModel.ScenarioName, Is.EqualTo("Противостояние"));
         Assert.That(world.GameModel.Texts.GetGlobalText(new GlobalTextId("x000tg0000")).Text, Is.EqualTo("Империя"));
@@ -188,7 +190,7 @@ public sealed class GameViewModelTests
         Assert.That(world.ObjectiveText, Is.EqualTo("Уничтожить Юбера де Лали"));
         Assert.That(world.Status.TurnText, Is.EqualTo("Ход 2"));
 
-        gameViewModel.UpdateSettings(GameSettings.Create(100, 100, false, 100, 5, 10, BattleSpeed.Normal, UiSize.Normal, true, MovementSpeed.Normal, Language.English, null, BattlePosition.Left));
+        gameViewModel.UpdateSettings(GameSettings.Create(100, 100, false, 100, 5, 10, BattleSpeed.Normal, UiSize.Normal, true, MovementSpeed.Normal, Language.English, null, BattlePosition.Left, true, true, false));
 
         Assert.That(gameViewModel.Language, Is.EqualTo(Language.English));
         Assert.That(world.GameModel.ScenarioName, Is.EqualTo("Antagonists"));
@@ -1115,6 +1117,34 @@ public sealed class GameViewModelTests
     }
 
     [Test]
+    public void MusicReopenedTest()
+    {
+        TestAudioPlayer audioPlayer = new();
+        GameViewModel gameViewModel = new TestGameViewModelBuilder().WithAudioPlayer(audioPlayer).Build();
+        MusicScreen world = new(TrackMusic(new AssetSoundKey.WorldMusic(Variant: 0)));
+        MusicScreen capital = new(TrackMusic(new AssetSoundKey.CapitalMusic(WorldRace.Human, Variant: 0)));
+        MusicScreen reopenedCapital = new(TrackMusic(new AssetSoundKey.CapitalMusic(WorldRace.Human, Variant: 0)));
+
+        gameViewModel.ShowScreen(world);
+        gameViewModel.OpenScreen(capital);
+        gameViewModel.CloseScreen(capital);
+        gameViewModel.OpenScreen(reopenedCapital);
+
+        Assert.That(
+            audioPlayer.Actions,
+            Is.EqualTo(
+            [
+                "Music:world-music/0 from track 0",
+                "Stop:world-music/0",
+                "Music:capital-music/human/0 from track 0",
+                "Stop:capital-music/human/0",
+                "Music:world-music/0 from track 1 at 00:00:30",
+                "Stop:world-music/0",
+                "Music:capital-music/human/0 from track 1 at 00:00:30"
+            ]));
+    }
+
+    [Test]
     public async Task GameEndedVictoryTest()
     {
         using Sandbox sb = Sandbox.Create();
@@ -1166,7 +1196,7 @@ public sealed class GameViewModelTests
 
         Assert.That(gameViewModel.TopScreen, Is.SameAs(world));
 
-        await gameModel.World.DispatchCommandAsync(new WorldMoveStackCommand(stack.Id, capital.Entrance));
+        await gameModel.World.DispatchCommandAsync(new WorldMoveStackCommand(stack.Id, capital.Entrance, AvoidBattles: false));
 
         Assert.That(gameViewModel.TopScreen, Is.SameAs(world));
 
@@ -1643,6 +1673,7 @@ public sealed class GameViewModelTests
             .WithPlayer(ai)
             .WithDefinition(TestHelpers.SimpleLord(human.LordId, human.Race, LordCategory.Warrior))
             .WithPlayer(human)
+            .WithSubrace(TestHelpers.NeutralSubrace)
             .WithStack(aiStack)
             .WithStack(humanStack)
             .BuildSession();
@@ -1653,9 +1684,9 @@ public sealed class GameViewModelTests
         Sprite sprite = assetBuilder.CreateSprite(SKColors.Transparent, 80, 120);
         Animation animation = assetBuilder.CreateAnimation(new AssetAnimationMetadata(FrameCount: 1, Width: 80, Height: 120, OffsetX: 0, OffsetY: 0, TriggerFrame: null, SecondTriggerFrame: null), [sprite]);
         using TestAssetProvider assets = assetBuilder
-            .ResolveSprite(_ => sprite)
-            .ResolveAnimation(_ => animation)
-            .ResolveSound(_ => null)
+            .ResolveSprite(_ => sprite, long.MaxValue)
+            .ResolveAnimation(_ => animation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
         using GameViewModel gameViewModel = new TestGameViewModelBuilder().WithAssets(assets).Build();
         WorldScreenViewModel world = new(gameModel, gameViewModel, new RandomProvider(0));
@@ -1730,6 +1761,7 @@ public sealed class GameViewModelTests
             .WithPlayer(ai)
             .WithDefinition(TestHelpers.SimpleLord(human.LordId, human.Race, LordCategory.Warrior))
             .WithPlayer(human)
+            .WithSubrace(TestHelpers.NeutralSubrace)
             .WithStack(aiStack)
             .WithStack(humanStack)
             .BuildSession();
@@ -1797,6 +1829,7 @@ public sealed class GameViewModelTests
             .WithPlayer(ai)
             .WithDefinition(TestHelpers.SimpleLord(human.LordId, human.Race, LordCategory.Warrior))
             .WithPlayer(human)
+            .WithSubrace(TestHelpers.NeutralSubrace)
             .WithStack(aiStack)
             .WithStack(humanStack)
             .BuildSession();
@@ -1807,9 +1840,9 @@ public sealed class GameViewModelTests
         Sprite sprite = assetBuilder.CreateSprite(SKColors.Transparent, 80, 120);
         Animation animation = assetBuilder.CreateAnimation(new AssetAnimationMetadata(FrameCount: 1, Width: 80, Height: 120, OffsetX: 0, OffsetY: 0, TriggerFrame: null, SecondTriggerFrame: null), [sprite]);
         using TestAssetProvider assets = assetBuilder
-            .ResolveSprite(_ => sprite)
-            .ResolveAnimation(_ => animation)
-            .ResolveSound(_ => null)
+            .ResolveSprite(_ => sprite, long.MaxValue)
+            .ResolveAnimation(_ => animation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
         using GameViewModel gameViewModel = new TestGameViewModelBuilder().WithAssets(assets).Build();
         WorldScreenViewModel world = new(gameModel, gameViewModel, new RandomProvider(0));
@@ -1879,7 +1912,7 @@ public sealed class GameViewModelTests
 
         using GameViewModel gameViewModel = new TestGameViewModelBuilder()
             .WithSaveStore(saveStore)
-            .WithSettings(GameSettings.Create(100, 100, false, 100, 3, 2, BattleSpeed.Normal, UiSize.Normal, true, MovementSpeed.Normal, Language.English, null, BattlePosition.Left))
+            .WithSettings(GameSettings.Create(100, 100, false, 100, 3, 2, BattleSpeed.Normal, UiSize.Normal, true, MovementSpeed.Normal, Language.English, null, BattlePosition.Left, true, true, false))
             .Build();
         WorldScreenViewModel world = new(gameModel, gameViewModel, new RandomProvider(0));
         gameViewModel.ShowScreen(world);
@@ -1949,7 +1982,7 @@ public sealed class GameViewModelTests
         GameModel gameModel = new(session, TestGameTextProvider.Instance, NullLog.Instance, SynchronousTaskScheduler.Instance);
         using GameViewModel gameViewModel = new TestGameViewModelBuilder()
             .WithSaveStore(new GameSaveStore(sb.GetPath("saves"), 10))
-            .WithSettings(GameSettings.Create(100, 100, false, 100, 0, 10, BattleSpeed.Normal, UiSize.Normal, true, MovementSpeed.Normal, Language.English, null, BattlePosition.Left))
+            .WithSettings(GameSettings.Create(100, 100, false, 100, 0, 10, BattleSpeed.Normal, UiSize.Normal, true, MovementSpeed.Normal, Language.English, null, BattlePosition.Left, true, true, false))
             .Build();
         WorldScreenViewModel world = new(gameModel, gameViewModel, new RandomProvider(0));
         gameViewModel.ShowScreen(world);
@@ -2040,6 +2073,7 @@ public sealed class GameViewModelTests
         WorldPlayer ai = TestHelpers.SimplePlayer(new WorldPlayerId(1), WorldRace.Undead, map) with { IsAi = true };
         WorldPlayer human = TestHelpers.SimplePlayer(new WorldPlayerId(2), WorldRace.Heretic, map);
         WorldPlayer neutral = TestHelpers.SimplePlayer(new WorldPlayerId(3), WorldRace.Neutral, map) with { IsAi = true };
+        WorldSubrace subrace = new(new WorldSubraceId("undead"), ai.Id, WorldSubraceType.Undead, new WorldObjectVariant(1));
 
         WorldStack humanStack = TestHelpers.SimpleStack(
             new WorldStackId("HumanStack"),
@@ -2049,18 +2083,24 @@ public sealed class GameViewModelTests
             movementPoints: 6);
 
         WorldStack nearAiStack = TestHelpers.SimpleStack(
-            new WorldStackId("NearAiStack"),
-            ai.Id,
-            new WorldPosition(1, 0),
-            new UnitGrid<WorldUnit>.Builder().Place(TestHelpers.SimpleUnit(new WorldUnitId("attacker"), attackerDefinition), GridPosition.FrontBottom, false).Build(),
-            movementPoints: 6);
+                new WorldStackId("NearAiStack"),
+                ai.Id,
+                new WorldPosition(1, 0),
+                new UnitGrid<WorldUnit>.Builder().Place(TestHelpers.SimpleUnit(new WorldUnitId("attacker"), attackerDefinition), GridPosition.FrontBottom, false).Build(),
+                movementPoints: 6) with
+            {
+                SubraceId = subrace.Id
+            };
 
         WorldStack farAiStack = TestHelpers.SimpleStack(
-            new WorldStackId("FarAiStack"),
-            ai.Id,
-            new WorldPosition(4, 0),
-            new UnitGrid<WorldUnit>.Builder().Place(TestHelpers.SimpleUnit(new WorldUnitId("attacker2"), attackerDefinition), GridPosition.FrontBottom, false).Build(),
-            movementPoints: 6);
+                new WorldStackId("FarAiStack"),
+                ai.Id,
+                new WorldPosition(4, 0),
+                new UnitGrid<WorldUnit>.Builder().Place(TestHelpers.SimpleUnit(new WorldUnitId("attacker2"), attackerDefinition), GridPosition.FrontBottom, false).Build(),
+                movementPoints: 6) with
+            {
+                SubraceId = subrace.Id
+            };
 
         WorldStack neutralStack = TestHelpers.SimpleStack(
             new WorldStackId("NeutralStack"),
@@ -2080,6 +2120,8 @@ public sealed class GameViewModelTests
             .WithPlayer(human)
             .WithDefinition(TestHelpers.SimpleLord(neutral.LordId, neutral.Race, LordCategory.Warrior))
             .WithPlayer(neutral)
+            .WithSubrace(TestHelpers.NeutralSubrace)
+            .WithSubrace(subrace)
             .WithStack(humanStack)
             .WithStack(nearAiStack)
             .WithStack(farAiStack)
@@ -2092,9 +2134,9 @@ public sealed class GameViewModelTests
         Sprite sprite = assetBuilder.CreateSprite(SKColors.Transparent, 80, 120);
         Animation animation = assetBuilder.CreateAnimation(new AssetAnimationMetadata(FrameCount: 1, Width: 80, Height: 120, OffsetX: 0, OffsetY: 0, TriggerFrame: null, SecondTriggerFrame: null), [sprite]);
         using TestAssetProvider assets = assetBuilder
-            .ResolveSprite(_ => sprite)
-            .ResolveAnimation(_ => animation)
-            .ResolveSound(_ => null)
+            .ResolveSprite(_ => sprite, long.MaxValue)
+            .ResolveAnimation(_ => animation, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
         using GameViewModel gameViewModel = new TestGameViewModelBuilder().WithAssets(assets).Build();
         WorldScreenViewModel world = new(gameModel, gameViewModel, new RandomProvider(0));
@@ -2643,5 +2685,123 @@ public sealed class GameViewModelTests
         Assert.That(nextWorld.GameModel.ScenarioId, Is.EqualTo("S901SC0000"));
         Assert.That(nextWorld.GameModel.CustomScenarioId, Is.EqualTo(new CustomScenarioId("c0d20b970c9606c338078e40bc9403902b08394516ce4f4c76284f93c9df3ad2")));
         Assert.That(snapshot.ViewPlayerId, Is.EqualTo(new WorldPlayerId(3)));
+    }
+
+    [Test]
+    public async Task VictoryVideoTest()
+    {
+        WorldMap map = TestHelpers.SimpleMap(5, 5);
+
+        WorldPlayer human = TestHelpers.SimplePlayer(new WorldPlayerId(1), WorldRace.Human, map);
+        WorldPlayer ai = TestHelpers.SimplePlayer(new WorldPlayerId(2), WorldRace.Heretic, map) with { IsAi = true };
+
+        (GameSession session, _) = new TestWorldEngineBuilder()
+            .WithMap(map)
+            .WithDefinition(TestHelpers.SimpleLord(human.LordId, human.Race, LordCategory.Warrior))
+            .WithPlayer(human)
+            .WithDefinition(TestHelpers.SimpleLord(ai.LordId, ai.Race, LordCategory.Warrior))
+            .WithPlayer(ai)
+            .WithScenarioState(WorldScenarioState.Empty with { IsEnded = true, Winner = human.Id })
+            .BuildSession();
+
+        TestAssetProviderBuilder assetsBuilder = new();
+        Animation video = assetsBuilder.CreateAnimation(
+            new AssetAnimationMetadata(FrameCount: 1, Width: 640, Height: 360, OffsetX: 0, OffsetY: 0, TriggerFrame: null, SecondTriggerFrame: null),
+            [assetsBuilder.CreateSprite(SKColors.Black, 640, 360)]);
+        using TestAssetProvider assets = assetsBuilder
+            .ResolveSprite(_ => null, long.MaxValue)
+            .ResolveAnimation(key => key.CanonicalId == "victory-video/test-scenario" ? video : null, long.MaxValue)
+            .ResolveSound(key => key.CanonicalId == "victory-voice/test-scenario" ? assetsBuilder.CreateSound(1, 2, 3) : null, long.MaxValue)
+            .Build();
+        TestAudioPlayer audioPlayer = new();
+        GameModel gameModel = new(session, TestGameTextProvider.Instance, NullLog.Instance, SynchronousTaskScheduler.Instance);
+        GameViewModel gameViewModel = new TestGameViewModelBuilder().WithAssets(assets).WithAudioPlayer(audioPlayer).Build();
+        WorldScreenViewModel world = new(gameModel, gameViewModel, new RandomProvider(0));
+        gameViewModel.ShowScreen(world);
+        world.CompleteGameStart();
+
+        await gameModel.World.DispatchCommandAsync(new WorldStartGameCommand());
+
+        VictoryVideoScreenViewModel victoryVideo = Assert.IsOfType<VictoryVideoScreenViewModel>(gameViewModel.TopScreen);
+        Assert.That(victoryVideo.Video, Is.EqualTo(new AssetAnimationKey.VictoryVideo(new ScenarioId("test-scenario"))));
+        Assert.That(victoryVideo.HasVoice, Is.True);
+        Assert.That(victoryVideo.Music, Is.EqualTo(ScreenMusic.None));
+
+        victoryVideo.ContinueCommand.Execute(null);
+
+        GameEndedScreenViewModel gameEnded = Assert.IsOfType<GameEndedScreenViewModel>(gameViewModel.TopScreen);
+        Assert.That(gameEnded.IsVictory, Is.True);
+        Assert.That(victoryVideo.IsOpen, Is.False);
+        Assert.That(gameViewModel.Screens, Is.EqualTo(new AbstractScreenViewModel[] { world, gameEnded }));
+        Assert.That(
+            audioPlayer.Actions,
+            Is.EqualTo(
+            [
+                "Music:ambient-music/3,world-music/7,ambient-music/5,world-music/9,ambient-music/7,world-music/8,ambient-music/6,world-music/0,ambient-music/10,world-music/5,ambient-music/1,world-music/2,ambient-music/4,world-music/10,ambient-music/0,world-music/4,ambient-music/2,world-music/6,ambient-music/9,world-music/1,ambient-music/8,world-music/3 from track 0",
+                "Voice:victory-voice/test-scenario",
+                "Stop:ambient-music/3,world-music/7,ambient-music/5,world-music/9,ambient-music/7,world-music/8,ambient-music/6,world-music/0,ambient-music/10,world-music/5,ambient-music/1,world-music/2,ambient-music/4,world-music/10,ambient-music/0,world-music/4,ambient-music/2,world-music/6,ambient-music/9,world-music/1,ambient-music/8,world-music/3",
+                "Music:victory-music/test-scenario from track 0",
+                "Stop:victory-voice/test-scenario"
+            ]));
+    }
+
+    [Test]
+    public async Task SilentVictoryVideoTest()
+    {
+        WorldMap map = TestHelpers.SimpleMap(5, 5);
+
+        WorldPlayer human = TestHelpers.SimplePlayer(new WorldPlayerId(1), WorldRace.Elf, map);
+        WorldPlayer ai = TestHelpers.SimplePlayer(new WorldPlayerId(2), WorldRace.Heretic, map) with { IsAi = true };
+
+        (GameSession session, _) = new TestWorldEngineBuilder()
+            .WithMap(map)
+            .WithDefinition(TestHelpers.SimpleLord(human.LordId, human.Race, LordCategory.Warrior))
+            .WithPlayer(human)
+            .WithDefinition(TestHelpers.SimpleLord(ai.LordId, ai.Race, LordCategory.Warrior))
+            .WithPlayer(ai)
+            .WithScenarioState(WorldScenarioState.Empty with { IsEnded = true, Winner = human.Id })
+            .BuildSession();
+
+        TestAssetProviderBuilder assetsBuilder = new();
+        Animation video = assetsBuilder.CreateAnimation(
+            new AssetAnimationMetadata(FrameCount: 1, Width: 640, Height: 360, OffsetX: 0, OffsetY: 0, TriggerFrame: null, SecondTriggerFrame: null),
+            [assetsBuilder.CreateSprite(SKColors.Black, 640, 360)]);
+        using TestAssetProvider assets = assetsBuilder
+            .ResolveSprite(_ => null, long.MaxValue)
+            .ResolveAnimation(key => key.CanonicalId == "victory-video/test-scenario" ? video : null, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
+            .Build();
+        TestAudioPlayer audioPlayer = new();
+        GameModel gameModel = new(session, TestGameTextProvider.Instance, NullLog.Instance, SynchronousTaskScheduler.Instance);
+        GameViewModel gameViewModel = new TestGameViewModelBuilder().WithAssets(assets).WithAudioPlayer(audioPlayer).Build();
+        WorldScreenViewModel world = new(gameModel, gameViewModel, new RandomProvider(0));
+        gameViewModel.ShowScreen(world);
+        world.CompleteGameStart();
+
+        await gameModel.World.DispatchCommandAsync(new WorldStartGameCommand());
+
+        VictoryVideoScreenViewModel victoryVideo = Assert.IsOfType<VictoryVideoScreenViewModel>(gameViewModel.TopScreen);
+        Assert.That(victoryVideo.HasVoice, Is.False);
+        Assert.That(victoryVideo.IsSkipRequested, Is.False);
+
+        gameViewModel.EscapeCommand.Execute(null);
+
+        Assert.That(victoryVideo.IsSkipRequested, Is.True);
+        Assert.That(victoryVideo.IsOpen, Is.True);
+        Assert.That(gameViewModel.TopScreen, Is.SameAs(victoryVideo));
+
+        gameViewModel.EscapeCommand.Execute(null);
+
+        GameEndedScreenViewModel gameEnded = Assert.IsOfType<GameEndedScreenViewModel>(gameViewModel.TopScreen);
+        Assert.That(victoryVideo.Music, Is.SameAs(gameEnded.Music));
+        Assert.That(victoryVideo.IsOpen, Is.False);
+        Assert.That(
+            audioPlayer.Actions,
+            Is.EqualTo(
+            [
+                "Music:ambient-music/3,world-music/7,ambient-music/5,world-music/9,ambient-music/7,world-music/8,ambient-music/6,world-music/0,ambient-music/10,world-music/5,ambient-music/1,world-music/2,ambient-music/4,world-music/10,ambient-music/0,world-music/4,ambient-music/2,world-music/6,ambient-music/9,world-music/1,ambient-music/8,world-music/3 from track 0",
+                "Stop:ambient-music/3,world-music/7,ambient-music/5,world-music/9,ambient-music/7,world-music/8,ambient-music/6,world-music/0,ambient-music/10,world-music/5,ambient-music/1,world-music/2,ambient-music/4,world-music/10,ambient-music/0,world-music/4,ambient-music/2,world-music/6,ambient-music/9,world-music/1,ambient-music/8,world-music/3",
+                "Music:victory-music/test-scenario from track 0"
+            ]));
     }
 }

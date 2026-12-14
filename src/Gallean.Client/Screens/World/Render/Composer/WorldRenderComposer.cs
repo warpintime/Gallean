@@ -22,6 +22,7 @@ internal sealed partial class WorldRenderComposer(
     private readonly Part<Fortifications.Input, IReadOnlyList<MapObject>> fortificationsPart = new(input => Fortifications.Build(input, assets));
     private readonly Part<Landmarks.Input, IReadOnlyList<MapObject>> landmarksPart = new(Landmarks.Build);
     private readonly Part<MapFeatures.Input, IReadOnlyList<MapObject>> mapFeaturesPart = new(MapFeatures.Build);
+    private readonly Part<MapGrid.Input, MapGridOverlay> mapGridPart = new(MapGrid.Build);
     private readonly Part<MapObjects.Input, IReadOnlyList<MapObject>> mapObjectsPart = new(MapObjects.Build);
     private readonly Part<Minimap.Input, MinimapState> minimapPart = new(Minimap.Build);
     private readonly Part<Mountains.Input, IReadOnlyList<MapObject>> mountainsPart = new(Mountains.Build);
@@ -66,6 +67,13 @@ internal sealed partial class WorldRenderComposer(
         IReadOnlyList<AmbientSound> ambientSounds = ambientSoundsPart.Resolve(new AmbientSounds.Input(state.Fortifications, state.Landmarks, state.Sites, state.ResourceNodes, playerRaces, visibility));
         MinimapState minimap = minimapPart.Resolve(new Minimap.Input(state.Map, state.Fortifications, state.Sites, state.ResourceNodes, state.Stacks, playerRaces, visibility, request.ViewPlayerId, request.FogEnabled));
 
+        MapGridOverlay? mapGrid = null;
+
+        if (request.MapGridEnabled)
+        {
+            mapGrid = mapGridPart.Resolve(new MapGrid.Input(state.Map));
+        }
+
         ReachOverlay? reach = null;
         List<Highlight> highlights = [];
 
@@ -75,6 +83,7 @@ internal sealed partial class WorldRenderComposer(
         {
             reach = BuildReachOverlay(request, animatedStackId);
             highlights.AddRange(BuildCursorHighlights(request, plan, stacks, fortifications, animatedStackId));
+            highlights.AddRange(BuildObjectHighlights(request, plan, mapObjects, stacks, highlights));
         }
 
         HighlightOverlay highlightOverlay = new(highlights);
@@ -93,6 +102,7 @@ internal sealed partial class WorldRenderComposer(
             objectiveMarkers,
             ambientSounds,
             cursors,
+            mapGrid,
             reach,
             highlightOverlay,
             selectedPathOverlay,
@@ -114,6 +124,7 @@ internal sealed partial class WorldRenderComposer(
         IReadOnlyList<ObjectiveMarker> objectiveMarkers,
         IReadOnlyList<AmbientSound> ambientSounds,
         IReadOnlyList<Cursor> cursors,
+        MapGridOverlay? mapGrid,
         ReachOverlay? reach,
         HighlightOverlay highlights,
         PathOverlay? selectedPath,
@@ -131,6 +142,7 @@ internal sealed partial class WorldRenderComposer(
             ReferenceEquals(previousState.AmbientSounds, ambientSounds) &&
             ReferenceEquals(previousState.Minimap, minimap) &&
             cursors.SequenceEqual(previousState.Cursors) &&
+            ReferenceEquals(previousState.MapGrid, mapGrid) &&
             previousState.Reach == reach &&
             previousState.Highlights == highlights &&
             previousState.SelectedPath == selectedPath)
@@ -150,6 +162,7 @@ internal sealed partial class WorldRenderComposer(
                 objectiveMarkers,
                 ambientSounds,
                 cursors,
+                mapGrid,
                 reach,
                 highlights,
                 selectedPath,
@@ -462,6 +475,89 @@ internal sealed partial class WorldRenderComposer(
         }
     }
 
+    private static IReadOnlyList<Highlight> BuildObjectHighlights(
+        WorldRenderRequest request,
+        WorldPlan plan,
+        IReadOnlyList<MapObject> mapObjects,
+        IReadOnlyList<MapObject> stacks,
+        IReadOnlyList<Highlight> otherHighlights)
+    {
+        List<Highlight> highlights = [];
+
+        if (request.ObjectHighlightEnabled)
+        {
+            IReadOnlyList<MapObject> items = [.. mapObjects, .. stacks];
+
+            foreach (MapObject item in items)
+            {
+                if (HasObjectHighlight(item, plan) && !IsHighlighted(item))
+                {
+                    highlights.Add(new Highlight(item, GetObjectHighlightColor(item, request.ViewPlayerId, plan)));
+                }
+            }
+        }
+
+        return highlights;
+
+        bool IsHighlighted(MapObject item)
+        {
+            foreach (Highlight highlight in otherHighlights)
+            {
+                if (highlight.Target == item)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    private static Color GetObjectHighlightColor(MapObject item, WorldPlayerId viewPlayerId, WorldPlan plan)
+    {
+        WorldStack? stack = null;
+
+        if (item is Stack or CityShield)
+        {
+            stack = plan.GetStackAt(item.Position);
+        }
+
+        if (stack is null)
+        {
+            return Theme.World.Highlight.ObjectColor;
+        }
+        else if (stack.OwnerId == viewPlayerId)
+        {
+            return Theme.World.Highlight.OwnedColor;
+        }
+        else
+        {
+            return Theme.World.Highlight.HostileColor;
+        }
+    }
+
+    private static bool HasObjectHighlight(MapObject item, WorldPlan plan)
+    {
+        return item switch
+        {
+            Fortification fortification => !plan.IsObstacleAt(fortification.Position),
+            Site => true,
+            ResourceNode => true,
+            Bag => true,
+            Stack => true,
+            CityShield => true,
+            MapTileFeature => false,
+            Landmark => false,
+            ObjectShadow => false,
+            Mountain => false,
+            MountainCloud => false,
+            LocationBanner => false,
+            RuinBanner => false,
+            Rod => false,
+            Tomb => false
+        };
+    }
+
     private static ReachOverlay? BuildReachOverlay(WorldRenderRequest request, WorldStackId? animatedStackId)
     {
         WorldCursor cursor = request.Cursor;
@@ -471,7 +567,12 @@ internal sealed partial class WorldRenderComposer(
         {
             return new ReachOverlay(cursor.Action.TargetPositions);
         }
-        else if (!request.IsPlayingEvent &&
+        else if (cursor.HoverArea.Count > 0)
+        {
+            return new ReachOverlay(cursor.HoverArea);
+        }
+        else if (request.ReachHighlightEnabled &&
+                 !request.IsPlayingEvent &&
                  cursor.StackId is not null &&
                  cursor.StackId != animatedStackId &&
                  cursor.Action is null &&
@@ -562,7 +663,7 @@ internal sealed partial class WorldRenderComposer(
             {
                 steps.Add(new PathStep(segment.End, Theme.World.Path.AttackInnerColor, Theme.World.Path.AttackOuterColor, FormatCost(totalCost)));
             }
-            else if (selection.Encounter is WorldPathEncounter.Site && segment.End == selection.Destination)
+            else if (selection.Encounter is WorldPathEncounter.Site or WorldPathEncounter.Rod && segment.End == selection.Destination.Position)
             {
                 steps.Add(new PathStep(segment.End, Theme.World.Path.ValidInnerColor, Theme.World.Path.ValidOuterColor, FormatCost(totalCost)));
             }

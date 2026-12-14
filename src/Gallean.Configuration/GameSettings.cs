@@ -17,7 +17,10 @@ public sealed record GameSettings(
     BattlePosition BattlePosition = GameSettings.DefaultBattlePosition,
     int SoundVolume = GameSettings.DefaultSoundVolume,
     int MusicVolume = GameSettings.DefaultMusicVolume,
-    Language? AudioLanguage = null)
+    Language? AudioLanguage = null,
+    bool ReachHighlight = true,
+    bool AllowPathBattles = true,
+    bool MapGrid = false)
 {
     public const int CurrentFormatVersion = 6;
     public const int MinVolume = 0;
@@ -47,7 +50,10 @@ public sealed record GameSettings(
         DefaultMovementSpeed,
         null,
         null,
-        DefaultBattlePosition);
+        DefaultBattlePosition,
+        true,
+        true,
+        false);
 
     [JsonPropertyName("soundVolume2")]
     public int SoundVolume { get; } = Math.Clamp(SoundVolume, MinVolume, MaxVolume);
@@ -72,7 +78,10 @@ public sealed record GameSettings(
         MovementSpeed movementSpeed,
         Language? interfaceLanguage,
         Language? audioLanguage,
-        BattlePosition battlePosition)
+        BattlePosition battlePosition,
+        bool reachHighlight,
+        bool allowPathBattles,
+        bool mapGrid)
     {
         return new GameSettings(
             CurrentFormatVersion,
@@ -88,6 +97,9 @@ public sealed record GameSettings(
             battlePosition,
             soundVolume,
             musicVolume,
-            audioLanguage);
+            audioLanguage,
+            reachHighlight,
+            allowPathBattles,
+            mapGrid);
     }
 }

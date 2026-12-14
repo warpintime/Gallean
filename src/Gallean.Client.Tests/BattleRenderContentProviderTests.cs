@@ -37,9 +37,9 @@ public sealed class BattleRenderContentProviderTests
             Lights: []);
 
         using TestAssetProvider assets = new TestAssetProviderBuilder()
-            .ResolveSprite(_ => background)
-            .ResolveAnimation(_ => null)
-            .ResolveSound(_ => null)
+            .ResolveSprite(_ => background, long.MaxValue)
+            .ResolveAnimation(_ => null, long.MaxValue)
+            .ResolveSound(_ => null, long.MaxValue)
             .Build();
 
         BattleRenderState state = new(
@@ -51,6 +51,7 @@ public sealed class BattleRenderContentProviderTests
             BattleLightConfiguration.MakeMidday([]),
             FluidConfigurations: [],
             RainConfiguration: null,
+            SnowConfiguration: null,
             AnimationRate.Sprites);
 
         BattleGround ground = new BattleRenderContentProvider().Get(state, assets).Ground;

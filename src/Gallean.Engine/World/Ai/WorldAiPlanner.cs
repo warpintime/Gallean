@@ -13,13 +13,18 @@ internal sealed partial class WorldAiPlanner(WorldAiContext context)
         WorldStack stack = state.Stacks[stackId];
 
         WorldStackOrder stackOrder;
+        Lazy<WorldAiEstimator.ThreatEstimate> threat;
         if (stack.Order is WorldStackOrder.Normal)
         {
+            WorldAiAttackPowerPercent attackPowerPercent = GetAttackPowerPercent(state.Difficulty, context.Engine.Globals);
+
             stackOrder = memory.GetStackMemory(stack).Order;
+            threat = new(() => context.Estimator.EstimateThreat(state, stack, attackPowerPercent.HumanTarget));
         }
         else
         {
             stackOrder = stack.Order;
+            threat = new(WorldAiEstimator.ThreatEstimate.None);
         }
 
         ImmutableHashSet<WorldAiTarget> objectiveTargets;
@@ -32,29 +37,26 @@ internal sealed partial class WorldAiPlanner(WorldAiContext context)
             objectiveTargets = [];
         }
 
-        ImmutableHashSet<WorldAiTarget> blockedTargets = context.Scenario.GetBlockedTargets(state, stack);
+        AbstractStackAction.ActionContext actionContext = new(
+            state,
+            stack,
+            memory,
+            objectiveTargets,
+            context.Scenario.GetBlockedTargets(state, stack),
+            context.Scenario.IsStackVital(state, stack),
+            threat,
+            true);
 
-        bool isStackVital = context.Scenario.IsStackVital(state, stack);
+        (AbstractStackAction Action, WorldAiActionPlan Plan)? result = null;
 
-        (AbstractStackAction Action, WorldAiActionPlan Plan)? best = null;
+        result ??= PlanStackAction(stackOrder, actionContext with { AvoidBattles = true });
+        result ??= PlanStackAction(stackOrder, actionContext with { AvoidBattles = false });
 
-        foreach (AbstractStackAction action in stackActions)
+        if (result is not null && CanExecutePlan(state, result.Value.Plan))
         {
-            WorldAiActionPlan? plan = action.Plan(state, stack, stackOrder, memory, objectiveTargets, blockedTargets, isStackVital);
+            context.Trace.SelectStackAction(stack, result.Value.Action, result.Value.Plan);
 
-            context.Trace.EvaluateStackAction(stack, action, plan);
-
-            if (plan is not null && (best is null || plan.Value.Score > best.Value.Plan.Score))
-            {
-                best = (action, plan.Value);
-            }
-        }
-
-        if (best is not null && CanExecutePlan(state, best.Value.Plan))
-        {
-            context.Trace.SelectStackAction(stack, best.Value.Action, best.Value.Plan);
-
-            return best.Value.Plan;
+            return result.Value.Plan;
         }
 
         return null;
@@ -101,11 +103,32 @@ internal sealed partial class WorldAiPlanner(WorldAiContext context)
         return null;
     }
 
+    private (AbstractStackAction Action, WorldAiActionPlan Plan)? PlanStackAction(
+        WorldStackOrder order,
+        AbstractStackAction.ActionContext actionContext)
+    {
+        (AbstractStackAction Action, WorldAiActionPlan Plan)? best = null;
+
+        foreach (AbstractStackAction action in stackActions)
+        {
+            WorldAiActionPlan? plan = order.Accept(action, actionContext);
+
+            context.Trace.EvaluateStackAction(actionContext.Stack, action, plan);
+
+            if (plan is not null && (best is null || plan.Value.Score > best.Value.Plan.Score))
+            {
+                best = (action, plan.Value);
+            }
+        }
+
+        return best;
+    }
+
     private bool CanExecutePlan(WorldState state, WorldAiActionPlan plan)
     {
-        WorldCommandResult result = plan.Command.Execute(state, context.Engine);
+        WorldCommandResult commandResult = plan.Command.Execute(state, context.Engine);
 
-        return !result.Failed;
+        return !commandResult.Failed;
     }
 
     private int GetObjectiveStartTurn(WorldDifficulty difficulty)
@@ -116,6 +139,17 @@ internal sealed partial class WorldAiPlanner(WorldAiContext context)
             WorldDifficulty.Average => context.Engine.Globals.AiObjectiveTurnAverage,
             WorldDifficulty.Hard => context.Engine.Globals.AiObjectiveTurnHard,
             WorldDifficulty.VeryHard => context.Engine.Globals.AiObjectiveTurnVeryHard
+        };
+    }
+
+    private static WorldAiAttackPowerPercent GetAttackPowerPercent(WorldDifficulty difficulty, GlobalVariables globals)
+    {
+        return difficulty switch
+        {
+            WorldDifficulty.Easy => globals.AiAttackPowerPercentEasy,
+            WorldDifficulty.Average => globals.AiAttackPowerPercentAverage,
+            WorldDifficulty.Hard => globals.AiAttackPowerPercentHard,
+            WorldDifficulty.VeryHard => globals.AiAttackPowerPercentVeryHard
         };
     }
 
