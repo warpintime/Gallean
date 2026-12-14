@@ -46,6 +46,12 @@ public static class ClientPlatform
     public static bool ChecksForUpdates { get; set; } = true;
 
     /// <summary>
+    /// Whether the main menu tells the player that the asset pack lacks the latest features.
+    /// Platforms where the player cannot get a newer pack turn it off.
+    /// </summary>
+    public static bool SuggestsNewAssetPack { get; set; } = true;
+
+    /// <summary>
     /// The GPU resource cache limit for Skia. Mobile GPUs share memory with the system and need a smaller cache.
     /// </summary>
     public static long? MaxGpuResourceSizeBytes { get; set; }

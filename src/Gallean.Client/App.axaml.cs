@@ -125,7 +125,7 @@ internal sealed class App(ILog log, GCMemoryInfo memoryInfo) : Application
         await gameViewModel.ShowMainMenuCommand.ExecuteAsync(null);
 
         UpdateInfo? latestUpdate = await updateGetLatestTask;
-        ImmutableArray<AssetPackFeatureType> missingAssetPackFeatures = AssetPackFeatures.GetMissing(assetProvider);
+        ImmutableArray<AssetPackFeatureType> missingAssetPackFeatures = ClientPlatform.SuggestsNewAssetPack ? AssetPackFeatures.GetMissing(assetProvider) : [];
 
         if (gameViewModel.TopScreen is MainMenuScreenViewModel)
         {

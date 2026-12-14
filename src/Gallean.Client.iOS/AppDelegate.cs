@@ -83,6 +83,7 @@ public sealed class AppDelegate : AvaloniaAppDelegate<Avalonia.Application>
         ClientPlatform.IsTouchFirst = true;
         ClientPlatform.FillsSafeArea = true;
         ClientPlatform.ChecksForUpdates = false;
+        ClientPlatform.SuggestsNewAssetPack = false;
         ClientPlatform.MaxGpuResourceSizeBytes = MaxGpuResourceSizeBytes;
         ClientPlatform.CreateAudioDevice = static () => new IosAudioPlayer();
         ClientPlatform.Exit = ExitApplication;
