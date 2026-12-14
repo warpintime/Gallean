@@ -1,3 +1,4 @@
+using Avalonia;
 using Gallean.Common;
 using Gallean.Configuration;
 using SkiaSharp;
@@ -9,6 +10,7 @@ internal sealed partial class AssetProvider : IAssetProvider, IDisposable
     private readonly IAssetSource<SKImage> assetSource;
     private readonly AssetImageDecoder imageDecoder;
     private readonly GameSettingsSource gameSettingsSource;
+    private readonly DeferredImageDisposer imageDisposer = new();
     private readonly AssetCache<Sprite> spriteCache;
     private readonly AssetCache<Animation> animationCache;
     private readonly AssetCache<Sound> soundCache;
@@ -101,6 +103,14 @@ internal sealed partial class AssetProvider : IAssetProvider, IDisposable
         {
             return assetSource.TryGetStream(key);
         }
+    }
+
+    /// <summary>
+    /// Sets the view that draws the assets, so that released images live until it stops drawing them.
+    /// </summary>
+    public void SetView(Visual view)
+    {
+        imageDisposer.SetView(view);
     }
 
     public void SetMaxPixelScale(int maxPixelScale)
@@ -282,19 +292,19 @@ internal sealed partial class AssetProvider : IAssetProvider, IDisposable
         return (long)sound.Samples.Length * sizeof(float);
     }
 
-    private static void DisposeSprite(Sprite sprite)
+    private void DisposeSprite(Sprite sprite)
     {
         foreach (SKImage image in GetImages(sprite))
         {
-            image.Dispose();
+            imageDisposer.Dispose(image);
         }
     }
 
-    private static void DisposeAnimation(Animation animation)
+    private void DisposeAnimation(Animation animation)
     {
         foreach (SKImage image in GetImages(animation))
         {
-            image.Dispose();
+            imageDisposer.Dispose(image);
         }
     }
 

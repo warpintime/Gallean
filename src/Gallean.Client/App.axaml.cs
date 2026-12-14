@@ -117,6 +117,7 @@ internal sealed class App(ILog log, GCMemoryInfo memoryInfo) : Application
 
         Control gameView = host.ShowGame(gameViewModel, gameSettings);
 
+        assetProvider.SetView(gameView);
         AssetScope.SetAssets(gameView, assetProvider);
         AudioScope.SetAudio(gameView, audioPlayer);
 
