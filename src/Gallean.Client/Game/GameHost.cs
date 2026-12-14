@@ -84,6 +84,11 @@ internal sealed class SingleViewGameHost : IGameHost
 
     public SingleViewGameHost(ISingleViewApplicationLifetime singleView)
     {
+        if (ClientPlatform.FillsSafeArea)
+        {
+            TopLevel.SetAutoSafeAreaPadding(root, false);
+        }
+
         if (singleView is IActivityApplicationLifetime activity)
         {
             activity.MainViewFactory = () => root;

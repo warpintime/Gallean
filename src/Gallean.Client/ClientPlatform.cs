@@ -36,6 +36,11 @@ public static class ClientPlatform
     public static bool IsTouchFirst { get; set; }
 
     /// <summary>
+    /// Whether the game also fills the system areas at the screen edges, such as the one around the iPad home indicator.
+    /// </summary>
+    public static bool FillsSafeArea { get; set; }
+
+    /// <summary>
     /// Whether the main menu offers new desktop releases. Platforms that ship their own builds turn it off.
     /// </summary>
     public static bool ChecksForUpdates { get; set; } = true;

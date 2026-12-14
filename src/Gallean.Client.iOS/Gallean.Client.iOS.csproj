@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-ios</TargetFramework>
+    <SupportedOSPlatformVersion>17.0</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Gallean</AssemblyName>
+    <RootNamespace>Gallean.Client.iOS</RootNamespace>
+    <!-- A bundle ID belongs to one Apple team, so a personal build overrides it (and the signing) in Gallean.Client.iOS.csproj.user. -->
+    <ApplicationId>org.gallean.client</ApplicationId>
+    <ApplicationTitle>Gallean</ApplicationTitle>
+    <ApplicationVersion>$(VersionPrefix)</ApplicationVersion>
+    <ApplicationDisplayVersion>$(VersionPrefix)</ApplicationDisplayVersion>
+    <AppIcon>AppIcon</AppIcon>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The shared client is RID-neutral; building it once avoids parallel per-RID builds racing on its output. -->
+    <ProjectReference Include="..\Gallean.Client\Gallean.Client.csproj" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.iOS" />
+  </ItemGroup>
+
+  <!--
+    The game data is thousands of small files that the shared code reads from the folder of the app. The iOS SDK skips content
+    of referenced projects that it cannot classify, so the files are bundled here and removed from the publish list.
+  -->
+  <PropertyGroup>
+    <GameDataDirectory>$(MSBuildThisFileDirectory)..\Gallean.Entities.GameData\RiseOfTheElves\</GameDataDirectory>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <BundleResource Include="$(GameDataDirectory)**\*.*" LogicalName="RiseOfTheElves/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
+  </ItemGroup>
+
+  <Target Name="RemoveReferencedGameData" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ReferencedGameDataFile Include="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Replace('\', '/').StartsWith('RiseOfTheElves/')) And '%(ResolvedFileToPublish.PublishFolderType)' == ''" />
+      <ResolvedFileToPublish Remove="@(ReferencedGameDataFile)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

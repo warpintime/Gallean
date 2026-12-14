@@ -88,6 +88,19 @@ Saves and logs are next to it, in `Android/data/org.gallean.client/files/`.
 
 On a touch screen, tap to click, drag to scroll the map, pinch to zoom, and long-press where you would right-click to see details.
 
+### iPad
+
+The iPad client lives in [`src/Gallean.Client.iOS`](src/Gallean.Client.iOS). Like the Android one, it is not part of `Gallean.slnx`. You will need a Mac with Xcode 27.2, its iOS platform and the .NET iOS workload:
+
+```bash
+dotnet workload install ios
+dotnet build src/Gallean.Client.iOS -r iossimulator-arm64
+```
+
+A device build needs your own signing. Put the bundle ID and the team into `src/Gallean.Client.iOS/Gallean.Client.iOS.csproj.user`, which Git ignores.
+
+The game data ships inside the app, but the asset pack does not. On first launch, tap **Open** on the asset pack screen to pick a `.galleanpack` file, or copy it to `Gallean/Assets` in the Files app. Saves and logs are next to it.
+
 ## Tests
 
 ```bash
