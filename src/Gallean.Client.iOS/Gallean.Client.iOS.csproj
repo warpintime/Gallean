@@ -25,6 +25,18 @@
   </ItemGroup>
 
   <!--
+    The GC on iOS grows the heap in segments wherever the address space has room. The app gets only a few gigabytes of free
+    addresses, above and below the GPU area, so new segments land far from the first ones and the GC then reserves its tables
+    for the whole span between them, about 4 GB. The next large array fails with OutOfMemoryException while the device still
+    has memory to spare. Fixed limits for each part of the heap make the GC reserve the whole heap in one block at startup.
+  -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.HeapHardLimitSOH" Value="1073741824" />
+    <RuntimeHostConfigurationOption Include="System.GC.HeapHardLimitLOH" Value="1073741824" />
+    <RuntimeHostConfigurationOption Include="System.GC.HeapHardLimitPOH" Value="268435456" />
+  </ItemGroup>
+
+  <!--
     The game data is thousands of small files that the shared code reads from the folder of the app. The iOS SDK skips content
     of referenced projects that it cannot classify, so the files are bundled here and removed from the publish list.
   -->
