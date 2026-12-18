@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Unofficial iOS adaptation of Gallean.** This is a fork of the original [Gallean](https://github.com/GalleanDev/Gallean) that runs on the iPad, building on the [Android port](https://github.com/dmitrcher/Gallean/tree/feature/android-port) by dmitrcher. It is not made by the Gallean developers. To build it, see [iPad](#ipad).
+
 <p align="center">
   <a href="https://gallean.org"><img src="https://gallean.org/logo.webp" alt="Gallean" width="160" /></a>
 </p>
